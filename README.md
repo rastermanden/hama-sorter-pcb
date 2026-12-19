@@ -2,6 +2,7 @@
 
 > **Dansk trin-for-trin byggevejledning:** Læs den komplette print-, laser-, samle-, kablings- og kalibreringsguide i **[BYGGEVEJLEDNING.md](BYGGEVEJLEDNING.md)**!
 > **Parametrisk 3D-CAD & Lasercut (Modul 1 + 2 + 3):** Se **[cad/README.md](cad/README.md)** (19× Bambu Lab P1S STLs/STEPs + 6× Atomstack A40 Max SVGs/DXFs).
+> **ESP32-S3 Firmware & 1-klik Browser Flasher:** Flash direkte over USB-C fra Chrome/Edge på **[rastermanden.github.io/hama-sorter-pcb](https://rastermanden.github.io/hama-sorter-pcb/)** eller byg med PlatformIO i **[firmware/](firmware/README.md)**.
 
 ![Complete 3-Module Style B Hama Midi Color Sorter](cad/renders/full_machine_m1_m2_m3_iso.png)
 
@@ -16,7 +17,7 @@ Two single-sided **JLCPCB Economic PCBA** boards (all SMT on `F.Cu`) for a 3-mod
    - **USB-C:** 16-pin `TYPE-C-31-M-12` (`C165948`), `5.1k` CC1/CC2 pull-downs, `USBLC6-2SC6` (`C7519`) ESD protection, native USB D+/D- to GPIO19/20, `SS34` (`C8678`) OR-ing diode so USB flashing never back-feeds 24 V.
    - **24 V Power Tree:** 5.08 mm screw terminal (`J1`) → `AOD4185` (`C400894`) P-MOSFET reverse-polarity protection + `SMBJ28A` (`C113997`) TVS → `TPS5430DDAR` (`C9864`, JLCPCB Basic) 24 V → 5 V 3 A buck → `AMS1117-3.3` (`C6186`, Basic) 1 A LDO.
    - **3× TMC2209 StepStick Sockets (`U4=X`, `U5=Y`, `U6=FEED`):** Standard 16-pin Pololu THT sockets, dedicated `100uF/35V` (`C970686`) + `100nF` per VMOT, `100nF` on VIO, unique `MS1/MS2` UART addresses (`00`, `01`, `10`), shared single-wire UART (`1k` series resistor), 4-pin motor headers (`J3/J4/J5`).
-   - **24 V Bipolar H-Bridge Bowl-Feeder Driver (`U8 = DRV8870DDAR`, `C86590`):** 45 V / 3.6 A integrated MOSFET H-bridge driven by two ESP32-S3 MCPWM/LEDC GPIOs (`COIL_IN1` = IO12, `COIL_IN2` = IO40) for **60–120 Hz sinusoidal SPWM (DDS)** with active coil demagnetization (per Fraens Engineering), local `100uF/35V` + `100nF` bypass, `0.10 Ω 1W 1206` current-sense shunt (`C2903496`, `I_TRIP = 3.30 A @ VREF = 3.3 V`), 5.08 mm output terminal (`J2`).
+   - **24 V Bipolar H-Bridge Bowl-Feeder Driver (`U8 = DRV8870DDAR`, `C86590`):** 45 V / 3.6 A integrated MOSFET H-bridge driven by two ESP32-S3 MCPWM/LEDC GPIOs (`COIL_IN1` = IO13, `COIL_IN2` = IO40) for **60–120 Hz sinusoidal SPWM (DDS)** with active coil demagnetization (per Fraens Engineering), local `100uF/35V` + `100nF` bypass, `0.10 Ω 1W 1206` current-sense shunt (`C2903496`, `I_TRIP = 3.30 A @ VREF = 3.3 V`), 5.08 mm output terminal (`J2`).
    - **Endstops & Sensor Bus:** 3× 3-pin endstop headers (`J6=X_END`, `J7=Y_END`, `J8=WHEEL_HOME`) with `10k` pull-up + `100nF` debounce; 7-pin JST-XH (`J9`) with `4.7k` I2C pull-ups.
 
 2. **`sensor-board/` — Dark-Chamber Color Sensor PCB (`36.0 × 26.0 mm`, 2-layer, 15 SMT + 1 THT)**

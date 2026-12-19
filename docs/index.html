@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hama Midi Farvesorterer — ESP32-S3 Web Flasher & Projekt</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --bg: #0e1116;
+      --surface: #161b22;
+      --surface-2: #1d242e;
+      --border: #2c3543;
+      --text: #e6edf3;
+      --muted: #9aa7b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(14, 17, 22, 0.9);
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+    .hero {
+      padding: 48px 0 36px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      line-height: 1.15;
+    }
+    .lead { color: var(--muted); font-size: 1.05rem; margin: 0 0 24px; }
+    .flash-card {
+      background: linear-gradient(180deg, #17202b 0%, #141a22 100%);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .flash-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .flash-actions {
+      margin: 16px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    esp-web-install-button {
+      --esp-tools-button-color: #0ea5e9;
+      --esp-tools-button-text-color: #ffffff;
+    }
+    .btn-flash {
+      background: #0ea5e9;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-flash:hover { background: #0284c7; }
+    .tips {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .tips li { margin-bottom: 5px; }
+    .hero-img {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .hero-img img { width: 100%; display: block; }
+    .hero-cap {
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    section { padding: 28px 0; border-top: 1px solid var(--border); }
+    h2.sec-title { margin: 0 0 16px; font-size: 1.35rem; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      background: #0b0e13;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .card p, .card li { color: var(--muted); font-size: 0.92rem; }
+    .card ul { margin: 8px 0 0; padding-left: 18px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+    td code, li code, p code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 5px;
+      border-radius: 5px;
+      color: #7dd3fc;
+    }
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 8px 13px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .pill:hover { border-color: var(--accent); text-decoration: none; }
+    footer {
+      padding: 28px 0 42px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <span>Hama Midi Farvesorterer</span>
+        <span class="badge">ESP32-S3 v1.0.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#flash">Web Flasher</a>
+        <a href="#moduler">3 Moduler</a>
+        <a href="#pcb">PCB & Elektronik</a>
+        <a href="#cli">CLI-kommandoer</a>
+        <a href="https://github.com/rastermanden/hama-sorter-pcb/blob/main/BYGGEVEJLEDNING.md">Byggevejledning</a>
+        <a href="https://github.com/rastermanden/hama-sorter-pcb">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero" id="flash">
+      <div>
+        <h1>Automatisk 36-farvers Hama Midi-sorterer</h1>
+        <p class="lead">
+          Komplet open-hardware 3-modul maskine med bipolær 24 V SPWM bowl feeder, mat-sort
+          <code>AS7341</code> spektralt mørkekammer og 6×6 XY-bakkeramme — styret af et
+          skræddersyet <code>ESP32-S3-WROOM-1-N16R8</code> hovedkort.
+        </p>
+
+        <div class="flash-card">
+          <h2>1-klik Browser Flasher (USB-C)</h2>
+          <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+            Flash <code>firmware v1.0.0</code> direkte til <code>main-controller</code> fra
+            <strong>Chrome</strong> eller <strong>Edge</strong> — ingen installation nødvendig.
+          </p>
+          <div class="flash-actions">
+            <esp-web-install-button manifest="./manifest.json">
+              <button slot="activate" class="btn-flash">Flash ESP32-S3 via USB-C</button>
+              <span slot="unsupported" style="color:var(--warn);font-size:0.9rem;">
+                Web Serial kræver Google Chrome eller Microsoft Edge på desktop.
+              </span>
+              <span slot="not-allowed" style="color:var(--warn);font-size:0.9rem;">
+                Åbn siden over HTTPS for at bruge Web Serial.
+              </span>
+            </esp-web-install-button>
+            <span class="badge">Chip: ESP32-S3 (16MB QIO / 8MB OPI PSRAM)</span>
+          </div>
+          <ul class="tips">
+            <li>Tilslut <code>main-controller</code> med et USB-C datakabel i Chrome eller Edge.</li>
+            <li>Hvis kortet ikke dukker op første gang: <strong>hold <code>BOOT</code> (SW2) nede, tryk kort på <code>EN</code> (SW1), og slip <code>BOOT</code></strong>.</li>
+            <li>Efter flash kan du åbne <strong>Logs &amp; Console</strong> direkte i ESP Web Tools (115200 baud) og køre <code>diag</code>, <code>home</code>, <code>bowl 80 45</code> og <code>cal</code>!</li>
+          </ul>
+        </div>
+
+        <div class="links-row">
+          <a class="pill" href="https://github.com/rastermanden/hama-sorter-pcb/blob/main/BYGGEVEJLEDNING.md">Komplet dansk byggevejledning</a>
+          <a class="pill" href="https://github.com/rastermanden/hama-sorter-pcb/tree/main/cad">CAD (STEP / STL / SVG / DXF)</a>
+          <a class="pill" href="https://github.com/rastermanden/hama-sorter-pcb/tree/main/main-controller/fab">Main Controller Fab (Gerber/BOM/CPL)</a>
+          <a class="pill" href="https://github.com/rastermanden/hama-sorter-pcb/tree/main/sensor-board/fab">Sensor Board Fab</a>
+        </div>
+      </div>
+
+      <div class="hero-img">
+        <img src="./assets/full_machine_m1_m2_m3_iso.png" alt="Komplet 3-modul Hama Midi farvesorterer" />
+        <div class="hero-cap">
+          Komplet 3-modul Style B samling: Modul 1 (bowl feeder) + Modul 2 (mørkekammer &amp; perlehjul) på røget akryl-bro over Modul 3 (6×6 XY-bakker).
+        </div>
+      </div>
+    </div>
+
+    <section id="moduler">
+      <h2 class="sec-title">De 3 moduler</h2>
+      <div class="grid-3">
+        <div class="card">
+          <img src="./assets/m1_bowl_feeder_exploded.png" alt="Modul 1 hybrid bowl feeder" />
+          <h3>Modul 1 — Hybrid Bowl Feeder</h3>
+          <ul>
+            <li>Ø185 mm spiralskål med 6,2 mm rampe, højde-afstryger og bredde-returudskæring.</li>
+            <li>3× 22° PETG-bladfjedre og støbebase på TPU-fødder (1,50 mm luftgab til Modul 2).</li>
+            <li>Drevet af bipolær <code>DRV8870DDAR</code> H-bro med 60–120 Hz sinus-SPWM (0 A DC-bias).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <img src="./assets/m2_color_module_section.png" alt="Modul 2 mørkekammer og perlehjul" />
+          <h3>Modul 2 — Mørkekammer &amp; Perlehjul</h3>
+          <ul>
+            <li>12-lommers perlehjul (30°/lomme) med blød TPU 95A wiper og <code>TMC2209</code> StallGuard4 auto-unjam.</li>
+            <li>Mat-sort mørkekammer ved kl. 3 (7,00 mm arbejdsafstand) + <code>ITR8307</code> IR-gate ved kl. 2:40.</li>
+            <li>3-lommers ringbuffer sporer hver målt perle fra kl. 3 til lodret drop ved kl. 6.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <img src="./assets/full_machine_m1_m2_m3_iso.png" alt="Modul 3 XY-ramme med 36 bakker" />
+          <h3>Modul 3 — 6×6 XY-ramme (36 bakker)</h3>
+          <ul>
+            <li>36 udtagelige farvebakker (30,5 × 30,5 × 36 mm, ~160 perler/bakke) på 32,0 mm pitch.</li>
+            <li>Ø8 mm stænger, <code>LM8UU</code>, GT2 20T remtræk (80,0 steps/mm) over 160 × 160 mm aktivt gitter.</li>
+            <li>Laserskårne 3 mm MDF- og røgede akryl-plader til Atomstack A40 Max.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pcb">
+      <h2 class="sec-title">Skræddersyet Elektronik (JLCPCB Economic PCBA)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <img src="./assets/main_controller_top.png" alt="Main Controller PCB top" />
+          <h3>Main Controller (108 × 70 mm)</h3>
+          <ul>
+            <li><code>ESP32-S3-WROOM-1-N16R8</code> med fuldt kobberfrit antenne-keepout og USB-C + ESD.</li>
+            <li>24 V reverse-polarity + TVS → <code>TPS5430DDAR</code> 5 V 3 A buck → <code>AMS1117-3.3</code>.</li>
+            <li>3× <code>TMC2209</code> StepStick-sokler på fælles 1-tråds UART (<code>addr 0/1/2</code>) + <code>DRV8870DDAR</code> 3,6 A H-bro.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <img src="./assets/sensor_board_top.png" alt="Sensor Board PCB top" />
+          <h3>Sensor Board (36 × 26 mm)</h3>
+          <ul>
+            <li><code>AS7341-DLGM</code> 11-kanals spektralsensor med dedikeret 1,8 V LDO (<code>XC6206P182MR</code>).</li>
+            <li>2× symmetriske Cree JB3030 5000K CRI90 LED'er (±8,0 mm, 23,5 mA/LED via <code>AO3400A</code>).</li>
+            <li><code>ITR8307/TR8</code> IR-perlegate og 7-pin JST-XH interconnect (1:1 mod <code>J9</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="cli">
+      <h2 class="sec-title">Hurtig CLI-reference (Web Serial Console · 115200 baud)</h2>
+      <p style="color:var(--muted);margin-top:0;">
+        Brug disse kommandoer direkte i ESP Web Tools' indbyggede konsol (eller <code>pio device monitor</code>) ved første opstart og farvekalibrering:
+      </p>
+      <table>
+        <thead>
+          <tr><th>Kommando</th><th>Funktion</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>diag</code></td><td>Hardware smoke-test: I2C-scan, <code>AS7341</code> chip-ID, <code>TMC2209</code> UART på addr 0/1/2 samt live endstops og <code>BEAD_GATE</code>.</td></tr>
+          <tr><td><code>home</code></td><td>Kører homing på <code>X_END</code>, <code>Y_END</code> og <code>WHEEL_HOME</code>.</td></tr>
+          <tr><td><code>bin &lt;0..35&gt;</code></td><td>Kører XY-slæden direkte til midten af bakke 0–35 (f.eks. <code>bin 0</code>, <code>bin 5</code>, <code>bin 35</code>).</td></tr>
+          <tr><td><code>offset &lt;x&gt; &lt;y&gt;</code></td><td>Gemmer finjusteret home-offset i mm i ESP32 NVS (standard <code>4.0 4.0</code>).</td></tr>
+          <tr><td><code>bowl &lt;hz&gt; &lt;amp%&gt;</code></td><td>Starter/tuner bipolær SPWM live (60–120 Hz i 0,5 Hz trin, 0–90 %, f.eks. <code>bowl 80 45</code>). Stop med <code>bowl off</code>.</td></tr>
+          <tr><td><code>wheel step</code> / <code>wheel unjam</code></td><td>Rykker perlehjulet 1 lomme (30°) med StallGuard4-overvågning, eller kører 15° bak-puls.</td></tr>
+          <tr><td><code>led on</code> / <code>led off</code> / <code>read</code></td><td>Styrer Cree 5000K LED'er og udlæser rå + normaliseret 8-kanals <code>AS7341</code>-spektrum + <code>ITR8307</code>-status.</td></tr>
+          <tr><td><code>cal &lt;0..35&gt; &lt;navn&gt;</code></td><td>Måler 5 prøver af perlen i lommen og gemmer farveprofilen i NVS (se gemte med <code>cal list</code>).</td></tr>
+          <tr><td><code>start</code> / <code>stop</code> / <code>status</code></td><td>Starter/pauser automatisk sortering og viser live-tællere pr. bakke + auto-unjam statistik.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Hama Midi Farvesorterer · Open-source PCB, CAD og ESP32-S3 firmware ·
+      <a href="https://github.com/rastermanden/hama-sorter-pcb">github.com/rastermanden/hama-sorter-pcb</a>
+    </div>
+  </footer>
+</body>
+</html>

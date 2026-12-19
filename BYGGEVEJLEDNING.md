@@ -223,7 +223,15 @@ Alle 3 drivere deler én enkelttråds UART-bus på ESP32-S3 via hardware-kodet `
 4. Sluk 24 V, vent 10 sekunder på at kondensatorerne aflader, og monter nu de 3× TMC2209 StepSticks (dobbelttjek retning!), 3× NEMA 17 motorer, 3× endstops, 24 V spolen på `J2` og 7-pin JST-XH kablet på `J9`.
 
 ### 2. Flash ESP32-S3 & Test af X/Y-homing + 36 bakker
-1. Flash firmware via USB-C. Sæt TMC2209-strømmen via UART til `700–800 mA RMS` på X og Y (og `600 mA RMS` på FEED).
+1. **Flash ESP32-S3 firmware via USB-C** (vælg én metode — TMC2209-strømme på `800 mA RMS` til X/Y og `600 mA RMS` til FEED sættes automatisk ved opstart):
+   - **Nemmeste metode (1-klik i Chrome/Edge):** Åbn **[https://rastermanden.github.io/hama-sorter-pcb/](https://rastermanden.github.io/hama-sorter-pcb/)**, klik **Flash ESP32-S3 via USB-C** (hold `BOOT` + tryk `EN` hvis kortet ikke ses første gang), og åbn derefter **Logs & Console** (115200 baud) direkte i browseren.
+   - **Fra terminal (PlatformIO):**
+     ```bash
+     cd firmware
+     pio run -t upload
+     pio device monitor
+     ```
+   - Kør `diag` i konsollen for at verificere I2C (`AS7341`), alle 3 `TMC2209` UART-adresser (`0/1/2`), `ITR8307` og alle 3 endstops.
 2. Test endstops (`X_END`, `Y_END`, `WHEEL_HOME`) med fingeren før du kører homing — loggen skal skifte rent mellem `HIGH` og `LOW`.
 3. Kør X/Y homing til `(X_min, Y_min)`. Med GT2 20T remskiver (`40 mm/omdr.`) og 16× microstepping (`3200 steps/omdr.`) er opløsningen præcis **`80,0 steps/mm`**.
 4. Test koordinaterne for de 36 bakker:
