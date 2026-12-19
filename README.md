@@ -1,5 +1,10 @@
 # Hama Bead Color Sorter v1 — PCBs
 
+> **Dansk trin-for-trin byggevejledning:** Læs den komplette print-, laser-, samle-, kablings- og kalibreringsguide i **[BYGGEVEJLEDNING.md](BYGGEVEJLEDNING.md)**!
+> **Parametrisk 3D-CAD & Lasercut (Modul 1 + 2 + 3):** Se **[cad/README.md](cad/README.md)** (19× Bambu Lab P1S STLs/STEPs + 6× Atomstack A40 Max SVGs/DXFs).
+
+![Complete 3-Module Style B Hama Midi Color Sorter](cad/renders/full_machine_m1_m2_m3_iso.png)
+
 Two single-sided **JLCPCB Economic PCBA** boards (all SMT on `F.Cu`) for a 3-module **Hama Midi (Ø5 mm × 5 mm)** bead color sorter with 24–36 color bins on an XY-moving frame and an electromagnetic vibratory bowl feeder.
 
 ---
