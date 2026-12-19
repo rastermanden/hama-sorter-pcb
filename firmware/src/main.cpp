@@ -5,12 +5,14 @@
 #include "color_sensor.h"
 #include "sorter_fsm.h"
 #include "cli.h"
+#include "web_portal.h"
 
 static BowlSpwm    g_bowl;
 static MotionXY    g_motion;
 static ColorSensor g_sensor;
 static SorterFsm   g_fsm(g_bowl, g_motion, g_sensor);
 static Cli         g_cli(g_bowl, g_motion, g_sensor, g_fsm);
+static WebPortal   g_web(g_bowl, g_motion, g_sensor, g_fsm, g_cli);
 
 static uint32_t g_lastBlinkMs = 0;
 static bool     g_ledState = false;
@@ -29,11 +31,14 @@ void setup() {
     g_bowl.begin();
     g_motion.begin();
     g_sensor.begin();
+    g_cli.setWebPortal(&g_web);
+    g_web.begin();
     g_cli.begin();
 }
 
 void loop() {
     g_cli.poll();
+    g_web.poll();
     g_fsm.tick();
 
     // Status LED heartbeat: slow blink IDLE, fast blink SORTING, rapid on JAM/ERROR

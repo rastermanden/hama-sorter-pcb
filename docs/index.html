@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hama Midi Farvesorterer — ESP32-S3 Web Flasher & Projekt</title>
+  <title>Hama Midi Farvesorterer — ESP32-S3 Web Flasher & Live Farve-Dashboard</title>
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
@@ -16,6 +16,7 @@
       --accent: #38bdf8;
       --accent-2: #22c55e;
       --warn: #f59e0b;
+      --danger: #ef4444;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
@@ -32,11 +33,11 @@
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(14, 17, 22, 0.9);
+      background: rgba(14, 17, 22, 0.92);
       position: sticky;
       top: 0;
       backdrop-filter: blur(10px);
-      z-index: 10;
+      z-index: 20;
     }
     .nav {
       display: flex;
@@ -63,23 +64,21 @@
       color: var(--accent);
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
-    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+    .nav-links { display: flex; gap: 16px; font-size: 0.9rem; flex-wrap: wrap; }
     .hero {
-      padding: 48px 0 36px;
+      padding: 44px 0 34px;
       display: grid;
       grid-template-columns: 1.05fr 1fr;
       gap: 32px;
       align-items: center;
     }
-    @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
     h1 {
       margin: 0 0 12px;
       font-size: clamp(1.85rem, 3.2vw, 2.55rem);
       line-height: 1.15;
     }
-    .lead { color: var(--muted); font-size: 1.05rem; margin: 0 0 24px; }
+    .lead { color: var(--muted); font-size: 1.03rem; margin: 0 0 22px; }
     .flash-card {
       background: linear-gradient(180deg, #17202b 0%, #141a22 100%);
       border: 1px solid rgba(56, 189, 248, 0.4);
@@ -137,21 +136,11 @@
       color: var(--muted);
       border-top: 1px solid var(--border);
     }
-    section { padding: 28px 0; border-top: 1px solid var(--border); }
-    h2.sec-title { margin: 0 0 16px; font-size: 1.35rem; }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-    }
-    @media (max-width: 860px) {
-      .grid-3, .grid-2 { grid-template-columns: 1fr; }
-    }
+    section { padding: 30px 0; border-top: 1px solid var(--border); }
+    h2.sec-title { margin: 0 0 14px; font-size: 1.35rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -183,11 +172,7 @@
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
-    th {
-      background: var(--surface-2);
-      color: var(--text);
-      font-weight: 600;
-    }
+    th { background: var(--surface-2); color: var(--text); font-weight: 600; }
     td code, li code, p code {
       font-family: var(--mono);
       font-size: 0.85em;
@@ -196,12 +181,7 @@
       border-radius: 5px;
       color: #7dd3fc;
     }
-    .links-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-    }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     .pill {
       display: inline-block;
       padding: 8px 13px;
@@ -213,6 +193,243 @@
       font-weight: 500;
     }
     .pill:hover { border-color: var(--accent); text-decoration: none; }
+
+    /* --- Wi-Fi Banner & Live Dashboard --- */
+    .wifi-banner {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.10), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 820px) { .wifi-banner { grid-template-columns: 1fr; } }
+    .wifi-banner h3 { margin: 0 0 6px; font-size: 1.06rem; }
+    .wifi-banner p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .wifi-creds {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    .wifi-chip {
+      background: rgba(14, 17, 22, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .wifi-chip span { display: block; font-size: 0.68rem; color: var(--muted); font-family: var(--sans); }
+
+    .d-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .d-conn-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .d-badge {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .d-badge.ok { color: #4ade80; border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12); }
+    .d-badge.demo { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
+
+    .d-btn {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s, transform 0.08s;
+    }
+    .d-btn:hover { border-color: var(--accent); }
+    .d-btn:active { transform: scale(0.98); }
+    .d-btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .d-btn.start { background: #16a34a; border-color: #22c55e; color: #fff; }
+    .d-btn.stop { background: #dc2626; border-color: #ef4444; color: #fff; }
+    .d-btn.active-demo { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: #bae6fd; }
+    .d-btn.btn-led-on { background: rgba(245, 158, 11, 0.2); border-color: var(--warn); color: #fde68a; }
+    .d-btn.sm { padding: 7px 11px; font-size: 0.8rem; }
+
+    .d-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 680px) { .d-stats { grid-template-columns: repeat(2, 1fr); } }
+    .d-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .d-stat-lbl { font-size: 0.78rem; color: var(--muted); }
+    .d-stat-val { font-size: 1.5rem; font-weight: 700; font-family: var(--mono); margin-top: 2px; }
+    .d-stat-val[data-state="FEEDING"],
+    .d-stat-val[data-state="MEASURING"],
+    .d-stat-val[data-state="MOVING_XY"],
+    .d-stat-val[data-state="DROPPING"] { color: var(--accent-2); }
+    .d-stat-val[data-state="PAUSED_JAM"],
+    .d-stat-val[data-state="ERROR"] { color: var(--danger); }
+    .d-stat-val[data-state="HOMING"] { color: var(--warn); }
+
+    .d-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .d-slider-row { margin-bottom: 12px; }
+    .d-slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+    }
+    .d-slider-top span:last-child { font-family: var(--mono); color: var(--accent); }
+    .d-slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .d-spec-bars {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 7px;
+      height: 148px;
+      align-items: end;
+      margin: 10px 0 12px;
+    }
+    .d-bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; }
+    .d-bar-val { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); margin-bottom: 4px; }
+    .d-bar-track {
+      flex: 1;
+      width: 100%;
+      background: #0b0e13;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .d-bar-fill { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.2s ease; }
+    .d-bar-lbl { font-family: var(--mono); font-size: 0.7rem; margin-top: 5px; text-align: center; }
+    .d-bar-lbl span { display: block; font-size: 0.6rem; color: var(--muted); }
+
+    .d-match-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .d-big-swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+      background: #334155;
+    }
+    .d-match-title { font-weight: 700; font-size: 0.94rem; }
+    .d-match-meta { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
+
+    .d-bin-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    @media (max-width: 720px) { .d-bin-grid { grid-template-columns: repeat(3, 1fr); } }
+    .d-bin {
+      text-align: left;
+      padding: 8px 9px;
+      border-radius: 9px;
+      background: #12171f;
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .d-bin:hover { border-color: var(--accent); }
+    .d-bin.unk { border-style: dashed; border-color: rgba(245, 158, 11, 0.6); }
+    .d-bin.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: #162230; }
+    .d-bin-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.74rem; }
+    .d-bin-id { color: var(--muted); }
+    .d-bin-cnt { font-weight: 700; background: rgba(255, 255, 255, 0.08); padding: 1px 6px; border-radius: 5px; }
+    .d-bin-mid { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .d-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+    .d-bin-name { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @keyframes binDropPulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85); background: #1d354d; }
+      100% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+    }
+    .d-bin.pulse { animation: binDropPulse 0.75s ease-out; }
+
+    .d-sel-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .d-input {
+      background: #0b0e13;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+    .d-log {
+      background: #0b0e13;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      height: 190px;
+      overflow-y: auto;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      margin: 10px 0;
+    }
+    .d-log-line.tx { color: #7dd3fc; }
+    .d-log-line.rx { color: #cbd5e1; }
+    .d-log-line.err { color: #fca5a5; }
+    .d-cli-form { display: flex; gap: 8px; }
+    .d-cli-form input { flex: 1; }
+
     footer {
       padding: 28px 0 42px;
       border-top: 1px solid var(--border);
@@ -226,13 +443,15 @@
     <div class="wrap nav">
       <div class="brand">
         <span>Hama Midi Farvesorterer</span>
-        <span class="badge">ESP32-S3 v1.0.0</span>
+        <span class="badge">ESP32-S3 v1.1.0 · Wi-Fi</span>
       </div>
       <nav class="nav-links">
         <a href="#flash">Web Flasher</a>
+        <a href="#wifi">Wi-Fi Styring</a>
+        <a href="#dashboard">Live Dashboard</a>
         <a href="#moduler">3 Moduler</a>
-        <a href="#pcb">PCB & Elektronik</a>
-        <a href="#cli">CLI-kommandoer</a>
+        <a href="#pcb">PCB &amp; Elektronik</a>
+        <a href="#cli">CLI</a>
         <a href="https://github.com/rastermanden/hama-sorter-pcb/blob/main/BYGGEVEJLEDNING.md">Byggevejledning</a>
         <a href="https://github.com/rastermanden/hama-sorter-pcb">GitHub</a>
       </nav>
@@ -245,15 +464,15 @@
         <h1>Automatisk 36-farvers Hama Midi-sorterer</h1>
         <p class="lead">
           Komplet open-hardware 3-modul maskine med bipolær 24 V SPWM bowl feeder, mat-sort
-          <code>AS7341</code> spektralt mørkekammer og 6×6 XY-bakkeramme — styret af et
-          skræddersyet <code>ESP32-S3-WROOM-1-N16R8</code> hovedkort.
+          <code>AS7341</code> spektralt mørkekammer, 6×6 XY-bakkeramme og <strong>indbygget Wi-Fi webserver</strong>
+          på et skræddersyet <code>ESP32-S3-WROOM-1-N16R8</code> hovedkort.
         </p>
 
         <div class="flash-card">
           <h2>1-klik Browser Flasher (USB-C)</h2>
           <p style="margin:0;color:var(--muted);font-size:0.9rem;">
-            Flash <code>firmware v1.0.0</code> direkte til <code>main-controller</code> fra
-            <strong>Chrome</strong> eller <strong>Edge</strong> — ingen installation nødvendig.
+            Flash <code>firmware v1.1.0</code> (inkl. indbygget Wi-Fi Live Farve-Dashboard) direkte til
+            <code>main-controller</code> fra <strong>Chrome</strong> eller <strong>Edge</strong> — ingen installation nødvendig.
           </p>
           <div class="flash-actions">
             <esp-web-install-button manifest="./manifest.json">
@@ -265,12 +484,12 @@
                 Åbn siden over HTTPS for at bruge Web Serial.
               </span>
             </esp-web-install-button>
-            <span class="badge">Chip: ESP32-S3 (16MB QIO / 8MB OPI PSRAM)</span>
+            <span class="badge">ESP32-S3 (16MB QIO / 8MB OPI PSRAM)</span>
           </div>
           <ul class="tips">
             <li>Tilslut <code>main-controller</code> med et USB-C datakabel i Chrome eller Edge.</li>
             <li>Hvis kortet ikke dukker op første gang: <strong>hold <code>BOOT</code> (SW2) nede, tryk kort på <code>EN</code> (SW1), og slip <code>BOOT</code></strong>.</li>
-            <li>Efter flash kan du åbne <strong>Logs &amp; Console</strong> direkte i ESP Web Tools (115200 baud) og køre <code>diag</code>, <code>home</code>, <code>bowl 80 45</code> og <code>cal</code>!</li>
+            <li>Efter flash starter kortet sit eget Wi-Fi (<code>HamaSorter</code>) — eller brug Web Serial-dashboardet herunder med det samme!</li>
           </ul>
         </div>
 
@@ -289,6 +508,117 @@
         </div>
       </div>
     </div>
+
+    <section id="dashboard">
+      <div id="wifi" class="wifi-banner">
+        <div>
+          <h3>Trådløs Wi-Fi Styring direkte fra telefonen (indbygget på ESP32-S3)</h3>
+          <p>
+            Når firmware <code>v1.1.0</code> kører på kortet, hoster din <code>ESP32-S3</code> dette
+            <strong>Live Farve-Dashboard</strong> direkte fra flash — uden USB-kabel og uden internet.
+            Forbind til AP'et <code>HamaSorter</code>, eller gem dit hjemme-Wi-Fi under <em>Wi-Fi opsætning</em> (eller via <code>wifi &lt;ssid&gt; &lt;pass&gt;</code>) for at åbne <code>http://hamasorter.local</code>.
+          </p>
+        </div>
+        <div class="wifi-creds">
+          <div class="wifi-chip"><span>Lokalt Wi-Fi AP</span>HamaSorter</div>
+          <div class="wifi-chip"><span>AP-adgangskode</span>hamasorter</div>
+          <div class="wifi-chip"><span>AP-adresse</span>http://192.168.4.1</div>
+          <div class="wifi-chip"><span>Hjemme-Wi-Fi (mDNS)</span>http://hamasorter.local</div>
+        </div>
+      </div>
+
+      <h2 class="sec-title">Live Kontrolpanel &amp; Farve-Dashboard</h2>
+      <p style="color:var(--muted);margin-top:0;margin-bottom:14px;">
+        Prøv det præcise telefon-dashboard med det samme via <strong>Demo-tilstand</strong>, eller forbind direkte over <strong>USB-C Web Serial (115200 baud)</strong> i Chrome/Edge.
+      </p>
+
+      <div class="d-topbar">
+        <div class="d-conn-group">
+          <button type="button" class="d-btn primary" id="btnSerial">Forbind USB-C (115200)</button>
+          <button type="button" class="d-btn" id="btnDemo">Demo-tilstand</button>
+          <span class="d-badge" id="dConnBadge">Ikke forbundet</span>
+        </div>
+        <span style="font-size:0.8rem;color:var(--muted);font-family:var(--mono);">115200 baud · AS7341 8-ch · 6×6 XY</span>
+      </div>
+
+      <div class="d-stats">
+        <div class="d-stat"><div class="d-stat-lbl">Sorterede perler i alt</div><div class="d-stat-val" id="dTotal">0</div></div>
+        <div class="d-stat"><div class="d-stat-lbl">Perler / min</div><div class="d-stat-val" id="dBpm">0</div></div>
+        <div class="d-stat"><div class="d-stat-lbl">Ukendte (Bakke #35)</div><div class="d-stat-val" id="dUnknown">0</div></div>
+        <div class="d-stat"><div class="d-stat-lbl">Aktuel tilstand</div><div class="d-stat-val" id="dState" data-state="IDLE">Idle</div></div>
+      </div>
+
+      <div class="d-actions">
+        <button type="button" class="d-btn start" id="btnStart">Start sortering</button>
+        <button type="button" class="d-btn stop" id="btnStop">Stop</button>
+        <button type="button" class="d-btn primary" id="btnHome">Home X/Y</button>
+        <button type="button" class="d-btn" id="btnDiag">Kør Diagnostik</button>
+        <button type="button" class="d-btn" id="btnRead">Læs sensor</button>
+        <button type="button" class="d-btn" id="btnUnjam">Unjam hjul</button>
+        <button type="button" class="d-btn" id="btnLed">LED: FRA</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <h3 style="margin:0;">Skålføder (Modul 1) Live Tuning</h3>
+            <span class="d-badge" id="dBowlState">SLUKKET</span>
+          </div>
+          <div class="d-slider-row">
+            <div class="d-slider-top"><span>Frekvens (50–120 Hz)</span><span id="dBowlHzVal">80.0 Hz</span></div>
+            <input type="range" id="dBowlHz" min="50" max="120" step="0.5" value="80" />
+          </div>
+          <div class="d-slider-row">
+            <div class="d-slider-top"><span>Amplitude (0–100 %)</span><span id="dBowlAmpVal">55 %</span></div>
+            <input type="range" id="dBowlAmp" min="0" max="100" step="1" value="55" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="d-btn primary sm" id="btnBowlApply">Anvend (bowl)</button>
+            <button type="button" class="d-btn sm" id="btnBowlOff">Sluk skål (bowl off)</button>
+          </div>
+          <p style="margin:10px 0 0;font-size:0.78rem;">
+            Firmwaren klemmer automatisk til <code>60–120 Hz</code> og maks <code>90 %</code> for at beskytte spolen og holde <code>0 A</code> DC-bias.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 4px;">Live <code>AS7341</code> 8-Kanals Farvespektrum</h3>
+          <div class="d-spec-bars" id="dSpecBars"></div>
+          <div class="d-match-box">
+            <div class="d-big-swatch" id="dCurSwatch"></div>
+            <div>
+              <div class="d-match-title" id="dCurMatch">Afventer måling...</div>
+              <div class="d-match-meta" id="dCurMeta">Klik "Demo-tilstand" eller "Læs sensor" for at se live spektrum</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 style="margin:0;">Interaktivt 6×6 Farvebakke-Gitter (36 Bakker · #35 = Ukendt)</h3>
+          <span style="font-size:0.8rem;color:var(--muted);">Klik på en bakke for at køre XY eller kalibrere</span>
+        </div>
+        <div class="d-bin-grid" id="dBinGrid"></div>
+        <div class="d-sel-bar">
+          <span class="d-swatch" id="dSelSwatch" style="width:20px;height:20px;"></span>
+          <strong id="dSelTitle">Bakke #0</strong>
+          <button type="button" class="d-btn primary sm" id="btnBinGo">Kør XY til bakke</button>
+          <input type="text" class="d-input" id="dCalName" placeholder="Farvenavn (fx Rød)" style="max-width:170px;" />
+          <button type="button" class="d-btn start sm" id="btnBinCal">Kalibrér denne bakke</button>
+        </div>
+      </div>
+
+      <details class="card">
+        <summary style="cursor:pointer;font-weight:700;font-size:0.96rem;">Indbygget Serial-log &amp; manuel CLI-konsol</summary>
+        <div class="d-log" id="dLog"></div>
+        <form class="d-cli-form" id="dCliForm">
+          <input type="text" class="d-input" id="dCliInput" placeholder="Skriv CLI-kommando (fx status, diag, wifi status, cal list, bin 5)..." />
+          <button type="submit" class="d-btn primary sm">Send</button>
+          <button type="button" class="d-btn sm" id="btnClearLog">Ryd</button>
+        </form>
+      </details>
+    </section>
 
     <section id="moduler">
       <h2 class="sec-title">De 3 moduler</h2>
@@ -324,7 +654,7 @@
     </section>
 
     <section id="pcb">
-      <h2 class="sec-title">Skræddersyet Elektronik (JLCPCB Economic PCBA)</h2>
+      <h2 class="sec-title">Skræddersyet Elektronik (JLCPCB Standard PCBA)</h2>
       <div class="grid-2">
         <div class="card">
           <img src="./assets/main_controller_top.png" alt="Main Controller PCB top" />
@@ -348,20 +678,21 @@
     </section>
 
     <section id="cli">
-      <h2 class="sec-title">Hurtig CLI-reference (Web Serial Console · 115200 baud)</h2>
+      <h2 class="sec-title">Hurtig CLI-reference (USB-C Web Serial &amp; Wi-Fi API)</h2>
       <p style="color:var(--muted);margin-top:0;">
-        Brug disse kommandoer direkte i ESP Web Tools' indbyggede konsol (eller <code>pio device monitor</code>) ved første opstart og farvekalibrering:
+        Alle kommandoer fungerer både over USB-C (115200 baud) og direkte fra det trådløse Wi-Fi-dashboard på telefonen:
       </p>
       <table>
         <thead>
           <tr><th>Kommando</th><th>Funktion</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>diag</code></td><td>Hardware smoke-test: I2C-scan, <code>AS7341</code> chip-ID, <code>TMC2209</code> UART på addr 0/1/2 samt live endstops og <code>BEAD_GATE</code>.</td></tr>
+          <tr><td><code>diag</code></td><td>Hardware smoke-test: I2C-scan, <code>AS7341</code> chip-ID, <code>TMC2209</code> UART på addr 0/1/2, endstops, <code>BEAD_GATE</code> og Wi-Fi-status.</td></tr>
+          <tr><td><code>wifi status</code> / <code>wifi &lt;ssid&gt; &lt;pass&gt;</code> / <code>wifi clear</code></td><td>Viser Wi-Fi-status, forbinder til hjemme-Wi-Fi (<code>http://hamasorter.local</code>) eller nulstiller til AP <code>HamaSorter</code> (<code>192.168.4.1</code>).</td></tr>
           <tr><td><code>home</code></td><td>Kører homing på <code>X_END</code>, <code>Y_END</code> og <code>WHEEL_HOME</code>.</td></tr>
           <tr><td><code>bin &lt;0..35&gt;</code></td><td>Kører XY-slæden direkte til midten af bakke 0–35 (f.eks. <code>bin 0</code>, <code>bin 5</code>, <code>bin 35</code>).</td></tr>
           <tr><td><code>offset &lt;x&gt; &lt;y&gt;</code></td><td>Gemmer finjusteret home-offset i mm i ESP32 NVS (standard <code>4.0 4.0</code>).</td></tr>
-          <tr><td><code>bowl &lt;hz&gt; &lt;amp%&gt;</code></td><td>Starter/tuner bipolær SPWM live (60–120 Hz i 0,5 Hz trin, 0–90 %, f.eks. <code>bowl 80 45</code>). Stop med <code>bowl off</code>.</td></tr>
+          <tr><td><code>bowl &lt;hz&gt; &lt;amp%&gt;</code></td><td>Starter/tuner bipolær SPWM live (60–120 Hz i 0,5 Hz trin, 0–90 %, f.eks. <code>bowl 80 55</code>). Stop med <code>bowl off</code>.</td></tr>
           <tr><td><code>wheel step</code> / <code>wheel unjam</code></td><td>Rykker perlehjulet 1 lomme (30°) med StallGuard4-overvågning, eller kører 15° bak-puls.</td></tr>
           <tr><td><code>led on</code> / <code>led off</code> / <code>read</code></td><td>Styrer Cree 5000K LED'er og udlæser rå + normaliseret 8-kanals <code>AS7341</code>-spektrum + <code>ITR8307</code>-status.</td></tr>
           <tr><td><code>cal &lt;0..35&gt; &lt;navn&gt;</code></td><td>Måler 5 prøver af perlen i lommen og gemmer farveprofilen i NVS (se gemte med <code>cal list</code>).</td></tr>
@@ -377,5 +708,540 @@
       <a href="https://github.com/rastermanden/hama-sorter-pcb">github.com/rastermanden/hama-sorter-pcb</a>
     </div>
   </footer>
+
+  <script>
+
+(() => {
+  const HAMA_BINS = [
+    ["Hvid","#f8fafc",[0.34,0.36,0.36,0.36,0.36,0.36,0.35,0.34]],
+    ["Creme","#fef3c7",[0.20,0.24,0.28,0.34,0.40,0.45,0.43,0.40]],
+    ["Gul","#facc15",[0.06,0.08,0.12,0.24,0.52,0.62,0.44,0.24]],
+    ["Orange","#f97316",[0.04,0.05,0.07,0.11,0.22,0.52,0.68,0.42]],
+    ["Rød","#dc2626",[0.04,0.04,0.05,0.06,0.09,0.16,0.58,0.78]],
+    ["Pink","#f472b6",[0.34,0.30,0.22,0.16,0.18,0.30,0.54,0.55]],
+    ["Lilla","#9333ea",[0.56,0.48,0.28,0.14,0.12,0.16,0.34,0.44]],
+    ["Mørk blå","#1d4ed8",[0.48,0.66,0.46,0.22,0.12,0.08,0.08,0.08]],
+    ["Lyseblå","#38bdf8",[0.32,0.52,0.60,0.40,0.24,0.14,0.10,0.09]],
+    ["Grøn","#16a34a",[0.08,0.12,0.26,0.64,0.60,0.28,0.12,0.09]],
+    ["Lysegrøn","#84cc16",[0.08,0.10,0.18,0.44,0.66,0.50,0.22,0.11]],
+    ["Brun","#92400e",[0.10,0.11,0.14,0.18,0.26,0.44,0.58,0.56]],
+    ["Grå","#64748b",[0.32,0.34,0.36,0.36,0.36,0.36,0.35,0.34]],
+    ["Sort","#1e293b",[0.35,0.35,0.35,0.35,0.35,0.35,0.35,0.35]],
+    ["Bordeaux","#881337",[0.16,0.12,0.10,0.09,0.10,0.18,0.52,0.78]],
+    ["Pastel gul","#fde68a",[0.16,0.18,0.22,0.32,0.48,0.54,0.44,0.30]],
+    ["Pastel rød","#fca5a5",[0.20,0.18,0.18,0.18,0.22,0.34,0.56,0.58]],
+    ["Pastel lilla","#d8b4fe",[0.48,0.46,0.36,0.26,0.24,0.28,0.34,0.36]],
+    ["Pastel blå","#93c5fd",[0.38,0.52,0.52,0.38,0.28,0.22,0.18,0.16]],
+    ["Pastel grøn","#86efac",[0.18,0.22,0.34,0.54,0.54,0.36,0.24,0.18]],
+    ["Pastel pink","#fbcfe8",[0.36,0.34,0.30,0.26,0.28,0.34,0.44,0.44]],
+    ["Turkis","#14b8a6",[0.18,0.32,0.58,0.58,0.36,0.18,0.12,0.10]],
+    ["Petrol","#0f766e",[0.16,0.34,0.56,0.56,0.38,0.20,0.14,0.12]],
+    ["Oliven","#65a30d",[0.08,0.10,0.16,0.36,0.58,0.56,0.36,0.18]],
+    ["Sand","#d6c29f",[0.18,0.20,0.24,0.32,0.40,0.48,0.46,0.40]],
+    ["Karamel","#b45309",[0.08,0.09,0.12,0.18,0.30,0.52,0.60,0.44]],
+    ["Fersken","#fdba74",[0.14,0.15,0.18,0.24,0.36,0.52,0.54,0.40]],
+    ["Koral","#fb7185",[0.18,0.16,0.14,0.14,0.20,0.36,0.62,0.58]],
+    ["Magenta","#db2777",[0.42,0.32,0.18,0.10,0.10,0.22,0.56,0.56]],
+    ["Lavendel","#a78bfa",[0.52,0.50,0.38,0.24,0.20,0.22,0.30,0.34]],
+    ["Kongeblå","#2563eb",[0.46,0.64,0.48,0.24,0.14,0.10,0.10,0.10]],
+    ["Mint","#34d399",[0.16,0.26,0.48,0.60,0.46,0.26,0.16,0.12]],
+    ["Lime","#a3e635",[0.08,0.10,0.16,0.40,0.64,0.54,0.26,0.12]],
+    ["Neon gul","#eaff00",[0.06,0.07,0.10,0.28,0.60,0.60,0.36,0.16]],
+    ["Neon orange","#ff6b00",[0.04,0.04,0.06,0.10,0.20,0.54,0.70,0.40]],
+    ["Ukendt","#475569",[0.34,0.34,0.34,0.36,0.36,0.36,0.36,0.36]]
+  ];
+
+  const CHANNELS = [
+    { k: "F1", nm: "415 nm", c: "#7c3aed" },
+    { k: "F2", nm: "445 nm", c: "#3b82f6" },
+    { k: "F3", nm: "480 nm", c: "#06b6d4" },
+    { k: "F4", nm: "515 nm", c: "#10b981" },
+    { k: "F5", nm: "555 nm", c: "#84cc16" },
+    { k: "F6", nm: "590 nm", c: "#eab308" },
+    { k: "F7", nm: "630 nm", c: "#f97316" },
+    { k: "F8", nm: "680 nm", c: "#ef4444" }
+  ];
+
+  const STATE_DA = {
+    IDLE: "Idle", HOMING: "Homing", FEEDING: "Kører", MEASURING: "Måler",
+    MOVING_XY: "Flytter XY", DROPPING: "Dropper", PAUSED_JAM: "Jam-pause", ERROR: "Fejl"
+  };
+
+  const state = {
+    mode: "disconnected",
+    fsmState: "IDLE",
+    total: 0,
+    unknown: 0,
+    dropTimes: [],
+    ledOn: false,
+    bowlOn: false,
+    bowlHz: 80.0,
+    bowlAmp: 55,
+    selectedBin: 0,
+    lastClear: 0,
+    lastNorm: [0, 0, 0, 0, 0, 0, 0, 0],
+    bins: HAMA_BINS.map((b, i) => ({ id: i, name: b[0], color: b[1], spec: b[2], count: 0 })),
+    port: null,
+    reader: null,
+    writer: null,
+    readLoopActive: false,
+    demoTimer: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function normToRgb(n) {
+    const r = Math.min(1, n[5] * 0.35 + n[6] * 0.85 + n[7] * 0.95);
+    const g = Math.min(1, n[2] * 0.25 + n[3] * 0.80 + n[4] * 0.95 + n[5] * 0.45);
+    const b = Math.min(1, n[0] * 0.80 + n[1] * 0.95 + n[2] * 0.55);
+    const mx = Math.max(r, g, b, 0.001);
+    const s = (v) => Math.round(Math.pow(v / mx, 0.85) * 235);
+    return "rgb(" + s(r) + ", " + s(g) + ", " + s(b) + ")";
+  }
+
+  function addLog(tag, msg, cls) {
+    const box = $("dLog");
+    if (!box) return;
+    const t = new Date().toTimeString().slice(0, 8);
+    const row = document.createElement("div");
+    row.className = "d-log-line " + (cls || "rx");
+    row.textContent = "[" + t + "] " + tag + " " + msg;
+    box.appendChild(row);
+    while (box.children.length > 160) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function updateConnUI() {
+    const badge = $("dConnBadge");
+    const btnConn = $("btnSerial");
+    const btnDemo = $("btnDemo");
+    if (state.mode === "serial") {
+      badge.textContent = "USB-C Forbundet (115200)";
+      badge.className = "d-badge ok";
+      btnConn.textContent = "Afbryd USB-C";
+      btnDemo.classList.remove("active-demo");
+      btnDemo.textContent = "Demo-tilstand";
+    } else if (state.mode === "demo") {
+      badge.textContent = "Demo-tilstand aktiv";
+      badge.className = "d-badge demo";
+      btnConn.textContent = "Forbind USB-C (115200)";
+      btnDemo.classList.add("active-demo");
+      btnDemo.textContent = "Stop Demo";
+    } else {
+      badge.textContent = "Ikke forbundet";
+      badge.className = "d-badge";
+      btnConn.textContent = "Forbind USB-C (115200)";
+      btnDemo.classList.remove("active-demo");
+      btnDemo.textContent = "Demo-tilstand";
+    }
+  }
+
+  function updateCounters() {
+    const now = Date.now();
+    state.dropTimes = state.dropTimes.filter((ts) => now - ts <= 60000);
+    $("dTotal").textContent = String(state.total);
+    $("dBpm").textContent = String(state.dropTimes.length);
+    $("dUnknown").textContent = String(state.unknown);
+    const stEl = $("dState");
+    stEl.textContent = STATE_DA[state.fsmState] || state.fsmState;
+    stEl.dataset.state = state.fsmState;
+    $("btnLed").textContent = state.ledOn ? "LED: TIL" : "LED: FRA";
+    $("btnLed").classList.toggle("btn-led-on", state.ledOn);
+    $("dBowlState").textContent = state.bowlOn
+      ? ("TÆNDT · " + state.bowlHz.toFixed(1) + " Hz @ " + Math.round(state.bowlAmp) + " %")
+      : "SLUKKET";
+  }
+
+  function initSpectrum() {
+    const el = $("dSpecBars");
+    el.innerHTML = CHANNELS.map((ch, i) =>
+      '<div class="d-bar-col">' +
+        '<div class="d-bar-val" id="dBv' + i + '">0.00</div>' +
+        '<div class="d-bar-track"><div class="d-bar-fill" id="dBf' + i + '" style="background:' + ch.c + ';height:3%"></div></div>' +
+        '<div class="d-bar-lbl">' + ch.k + '<span>' + ch.nm + '</span></div>' +
+      '</div>'
+    ).join("");
+  }
+
+  function renderSpectrum(norm, binId, name, dist, cos, clr) {
+    state.lastNorm = norm.slice(0, 8);
+    const maxV = Math.max(0.25, ...norm);
+    for (let i = 0; i < 8; i++) {
+      const v = Number(norm[i] || 0);
+      $("dBv" + i).textContent = v.toFixed(2);
+      $("dBf" + i).style.height = Math.max(3, Math.round((v / maxV) * 100)) + "%";
+    }
+    $("dCurSwatch").style.background = normToRgb(norm);
+    $("dCurMatch").textContent = "#" + binId + " — " + name;
+    const conf = Math.max(0, Math.min(100, Math.round((1 - dist / 0.35) * 100)));
+    $("dCurMeta").textContent = "dist=" + dist.toFixed(3) + " · cos=" + cos.toFixed(3) + " · CLR=" + (clr || 0) + " (" + conf + " % match)";
+  }
+
+  function renderGrid() {
+    const g = $("dBinGrid");
+    g.innerHTML = state.bins.map((b) =>
+      '<button type="button" class="d-bin' + (b.id === 35 ? " unk" : "") + (b.id === state.selectedBin ? " sel" : "") + '" id="dBin' + b.id + '" data-bin="' + b.id + '">' +
+        '<div class="d-bin-top"><span class="d-bin-id">#' + b.id + '</span><span class="d-bin-cnt" id="dBc' + b.id + '">' + b.count + '</span></div>' +
+        '<div class="d-bin-mid"><span class="d-swatch" id="dBs' + b.id + '" style="background:' + b.color + '"></span><span class="d-bin-name" id="dBn' + b.id + '">' + b.name + '</span></div>' +
+      '</button>'
+    ).join("");
+    g.querySelectorAll(".d-bin").forEach((btn) => {
+      btn.addEventListener("click", () => selectBin(Number(btn.dataset.bin)));
+    });
+    updateSelectedBinBar();
+  }
+
+  function selectBin(id) {
+    const prev = $("dBin" + state.selectedBin);
+    if (prev) prev.classList.remove("sel");
+    state.selectedBin = id;
+    const cur = $("dBin" + id);
+    if (cur) cur.classList.add("sel");
+    updateSelectedBinBar();
+  }
+
+  function updateSelectedBinBar() {
+    const b = state.bins[state.selectedBin];
+    $("dSelSwatch").style.background = b.color;
+    $("dSelTitle").textContent = "Bakke #" + b.id + (b.id === 35 ? " (Ukendt)" : "");
+    $("dCalName").value = b.name;
+  }
+
+  function pulseBin(id) {
+    const el = $("dBin" + id);
+    if (!el) return;
+    el.classList.remove("pulse");
+    void el.offsetWidth;
+    el.classList.add("pulse");
+  }
+
+  function parseSerialLine(raw) {
+    const line = raw.replace(/^>\s*/, "").trim();
+    if (!line) return;
+    addLog("RX<", line, "rx");
+
+    let m;
+    if ((m = line.match(/^\[FSM\]\s+Started\s+->\s+(\w+)/))) {
+      state.fsmState = m[1];
+      updateCounters();
+    } else if (/^\[FSM\]\s+Stopped\s+->\s+IDLE/.test(line)) {
+      state.fsmState = "IDLE";
+      state.bowlOn = false;
+      state.ledOn = false;
+      updateCounters();
+    } else if (/^\[FSM\]\s+Homing/.test(line)) {
+      state.fsmState = "HOMING";
+      updateCounters();
+    } else if (/^\[FSM\]\s+PAUSED_JAM/.test(line)) {
+      state.fsmState = "PAUSED_JAM";
+      state.bowlOn = false;
+      updateCounters();
+    } else if (/^\[FSM\]\s+ERROR/.test(line)) {
+      state.fsmState = "ERROR";
+      updateCounters();
+    } else if ((m = line.match(/^State:\s+(\w+)/))) {
+      state.fsmState = m[1];
+      updateCounters();
+    } else if ((m = line.match(/^Bowl SPWM ON:\s+([\d.]+)\s+Hz\s+@\s+([\d.]+)%/))) {
+      state.bowlOn = true;
+      state.bowlHz = parseFloat(m[1]);
+      state.bowlAmp = parseFloat(m[2]);
+      updateCounters();
+    } else if (/^Bowl SPWM OFF/.test(line)) {
+      state.bowlOn = false;
+      updateCounters();
+    } else if ((m = line.match(/^Bowl SPWM:\s+(ON|OFF)\s+\|\s+([\d.]+)\s+Hz\s+\|\s+target=([\d.]+)%/))) {
+      state.bowlOn = m[1] === "ON";
+      state.bowlHz = parseFloat(m[2]);
+      state.bowlAmp = parseFloat(m[3]);
+      updateCounters();
+    } else if ((m = line.match(/^Cree 5000K LEDs:\s+(ON|OFF)/))) {
+      state.ledOn = m[1] === "ON";
+      updateCounters();
+    } else if ((m = line.match(/^Sorted:\s+total=(\d+)\s+\|\s+unknown\(bin \d+\)=(\d+)/))) {
+      state.total = parseInt(m[1], 10);
+      state.unknown = parseInt(m[2], 10);
+      updateCounters();
+    } else if (line.startsWith("Per-bin:")) {
+      const re = /\[(\d+)\]=(\d+)/g;
+      let match;
+      while ((match = re.exec(line)) !== null) {
+        const idx = parseInt(match[1], 10);
+        const cnt = parseInt(match[2], 10);
+        if (idx >= 0 && idx < 36) {
+          state.bins[idx].count = cnt;
+          $("dBc" + idx).textContent = String(cnt);
+        }
+      }
+    } else if ((m = line.match(/^\[DROP\]\s+Bin\s+(\d+)\s+\|\s+total=(\d+)\s+\|\s+bin_count=(\d+)\s+\|\s+unknown=(\d+)/))) {
+      const bin = parseInt(m[1], 10);
+      state.total = parseInt(m[2], 10);
+      state.unknown = parseInt(m[4], 10);
+      state.dropTimes.push(Date.now());
+      if (bin >= 0 && bin < 36) {
+        state.bins[bin].count = parseInt(m[3], 10);
+        $("dBc" + bin).textContent = String(state.bins[bin].count);
+        pulseBin(bin);
+      }
+      updateCounters();
+    } else if ((m = line.match(/^\[MEASURE\]\s+Bin\s+(\d+)\s+\(([^)]+)\)\s+\|\s+dist=([\d.]+)\s+cos=([\d.]+)\s+\|\s+CLR=(\d+)(?:\s+\|\s+N=([\d.,]+))?/))) {
+      const bin = parseInt(m[1], 10);
+      const norm = m[6] ? m[6].split(",").map(Number) : state.lastNorm;
+      renderSpectrum(norm, bin, m[2], parseFloat(m[3]), parseFloat(m[4]), parseInt(m[5], 10));
+    } else if ((m = line.match(/CLR=(\d+)/)) && line.startsWith("Raw F1..F8:")) {
+      state.lastClear = parseInt(m[1], 10);
+    } else if (line.startsWith("Norm:")) {
+      const vals = line.replace("Norm:", "").trim().split(/\s+/).map(Number);
+      if (vals.length === 8) state.lastNorm = vals;
+    } else if ((m = line.match(/^Match:\s+Bin\s+(\d+)\s+\(([^)]+)\)\s+\|\s+dist=([\d.]+)\s+cos=([\d.]+)/))) {
+      renderSpectrum(state.lastNorm, parseInt(m[1], 10), m[2], parseFloat(m[3]), parseFloat(m[4]), state.lastClear);
+    } else if ((m = line.match(/^(?:Saved\s+)?Bin\s+(\d+)\s+\(([^)]+)\):\s+\[([^\]]+)\]/))) {
+      const bin = parseInt(m[1], 10);
+      const name = m[2].trim();
+      const vals = m[3].trim().split(/\s+/).map(Number);
+      if (bin >= 0 && bin < 36) {
+        state.bins[bin].name = name;
+        $("dBn" + bin).textContent = name;
+        if (vals.length === 8) {
+          const rgb = normToRgb(vals);
+          state.bins[bin].color = rgb;
+          $("dBs" + bin).style.background = rgb;
+        }
+        if (bin === state.selectedBin) updateSelectedBinBar();
+      }
+    }
+  }
+
+  async function sendCommand(cmd) {
+    const clean = (cmd || "").trim();
+    if (!clean) return;
+    addLog("TX>", clean, "tx");
+    if (state.mode === "serial" && state.writer) {
+      const data = new TextEncoder().encode(clean + "\n");
+      await state.writer.write(data);
+    } else if (state.mode === "demo") {
+      handleDemoCommand(clean);
+    } else {
+      addLog("INFO", "Ikke forbundet — klik 'Forbind USB-C (115200)' eller 'Demo-tilstand'.", "err");
+    }
+  }
+
+  function demoTick() {
+    if (state.mode !== "demo" || state.fsmState !== "FEEDING") return;
+    const binId = Math.random() < 0.06 ? 35 : Math.floor(Math.random() * 35);
+    const b = state.bins[binId];
+    const noisy = b.spec.map((v) => Math.max(0.01, v + (Math.random() - 0.5) * 0.04));
+    const mag = Math.sqrt(noisy.reduce((a, v) => a + v * v, 0)) || 1;
+    const norm = noisy.map((v) => Number((v / mag).toFixed(3)));
+    const dist = binId === 35 ? Number((0.21 + Math.random() * 0.12).toFixed(3)) : Number((0.018 + Math.random() * 0.055).toFixed(3));
+    const cos = Number((1 - dist * dist * 0.5).toFixed(3));
+    const clr = Math.round(1800 + Math.random() * 2200);
+
+    renderSpectrum(norm, binId, b.name, dist, cos, clr);
+    state.total += 1;
+    if (binId === 35) state.unknown += 1;
+    b.count += 1;
+    state.dropTimes.push(Date.now());
+    $("dBc" + binId).textContent = String(b.count);
+    pulseBin(binId);
+    updateCounters();
+    addLog("RX<", "[MEASURE] Bin " + String(binId).padStart(2, " ") + " (" + b.name + ") | dist=" + dist.toFixed(3) + " cos=" + cos.toFixed(3) + " | CLR=" + clr, "rx");
+    addLog("RX<", "[DROP] Bin " + binId + " | total=" + state.total + " | bin_count=" + b.count + " | unknown=" + state.unknown, "rx");
+  }
+
+  function handleDemoCommand(cmd) {
+    const parts = cmd.split(/\s+/);
+    const c = parts[0].toLowerCase();
+    if (c === "start") {
+      state.fsmState = "FEEDING";
+      state.bowlOn = true;
+      addLog("RX<", "[FSM] Started -> FEEDING (Demo)", "rx");
+      if (!state.demoTimer) state.demoTimer = setInterval(demoTick, 850);
+    } else if (c === "stop") {
+      state.fsmState = "IDLE";
+      state.bowlOn = false;
+      state.ledOn = false;
+      addLog("RX<", "[FSM] Stopped -> IDLE", "rx");
+      if (state.demoTimer) { clearInterval(state.demoTimer); state.demoTimer = null; }
+    } else if (c === "home") {
+      state.fsmState = "HOMING";
+      updateCounters();
+      addLog("RX<", "[FSM] Homing X, Y, WHEEL...", "rx");
+      setTimeout(() => {
+        if (state.mode !== "demo") return;
+        state.fsmState = "IDLE";
+        addLog("RX<", "Homing OK (X=4.00, Y=4.00)", "rx");
+        updateCounters();
+      }, 650);
+    } else if (c === "diag") {
+      addLog("RX<", "=== Hardware Diagnostics (Demo) ===", "rx");
+      addLog("RX<", "  AS7341 init=OK (0x39, ID=0x09) | ITR8307=BEAD_PRESENT", "rx");
+      addLog("RX<", "  TMC2209 UART addr 0/1/2: OK | Wi-Fi AP: HamaSorter (192.168.4.1)", "rx");
+    } else if (c === "read") {
+      const b = state.bins[state.selectedBin];
+      renderSpectrum(b.spec, b.id, b.name, 0.024, 0.999, 2640);
+      addLog("RX<", "Match: Bin " + b.id + " (" + b.name + ") | dist=0.024 cos=0.999", "rx");
+    } else if (c === "bowl") {
+      if (parts[1] === "off") {
+        state.bowlOn = false;
+        addLog("RX<", "Bowl SPWM OFF (coast)", "rx");
+      } else {
+        state.bowlHz = Math.max(60, Math.min(120, parseFloat(parts[1]) || 80));
+        state.bowlAmp = Math.max(0, Math.min(90, parseFloat(parts[2]) || 55));
+        state.bowlOn = true;
+        addLog("RX<", "Bowl SPWM ON: " + state.bowlHz.toFixed(1) + " Hz @ " + Math.round(state.bowlAmp) + "%", "rx");
+      }
+    } else if (c === "led") {
+      state.ledOn = parts[1] === "on";
+      addLog("RX<", "Cree 5000K LEDs: " + (state.ledOn ? "ON" : "OFF"), "rx");
+    } else if (c === "wheel") {
+      addLog("RX<", parts[1] === "unjam" ? "Wheel unjam pulse done (15° bak)." : "Wheel step: OK (30°).", "rx");
+    } else if (c === "bin") {
+      const id = Math.max(0, Math.min(35, parseInt(parts[1], 10) || 0));
+      selectBin(id);
+      pulseBin(id);
+      const col = id % 6, row = Math.floor(id / 6);
+      addLog("RX<", "Move bin " + id + " (col=" + col + ", row=" + row + " -> X=" + (4 + col * 32).toFixed(1) + ", Y=" + (4 + row * 32).toFixed(1) + "): OK", "rx");
+    } else if (c === "cal" && parts[1] && parts[2]) {
+      const id = Math.max(0, Math.min(35, parseInt(parts[1], 10) || 0));
+      const name = parts[2];
+      state.bins[id].name = name;
+      $("dBn" + id).textContent = name;
+      if (id === state.selectedBin) updateSelectedBinBar();
+      addLog("RX<", "Saved Bin " + id + " (" + name + ") til NVS (Demo).", "rx");
+    } else {
+      addLog("RX<", "Demo-svar for '" + cmd + "': OK", "rx");
+    }
+    updateCounters();
+  }
+
+  function startDemo() {
+    if (state.mode === "serial") disconnectSerial();
+    state.mode = "demo";
+    state.fsmState = "FEEDING";
+    state.bowlOn = true;
+    updateConnUI();
+    updateCounters();
+    addLog("INFO", "Demo-tilstand startet — simulerer live Hama Midi-sortering over de 36 bakker.", "rx");
+    demoTick();
+    state.demoTimer = setInterval(demoTick, 850);
+  }
+
+  function stopDemo() {
+    if (state.demoTimer) { clearInterval(state.demoTimer); state.demoTimer = null; }
+    state.mode = "disconnected";
+    state.fsmState = "IDLE";
+    state.bowlOn = false;
+    updateConnUI();
+    updateCounters();
+    addLog("INFO", "Demo-tilstand stoppet.", "rx");
+  }
+
+  async function connectSerial() {
+    if (!("serial" in navigator)) {
+      addLog("ERR", "Web Serial kræver Chrome eller Edge på desktop. Brug Wi-Fi (http://192.168.4.1) på telefonen eller prøv Demo-tilstand!", "err");
+      return;
+    }
+    if (state.mode === "demo") stopDemo();
+    try {
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      state.port = port;
+      state.writer = port.writable.getWriter();
+      state.mode = "serial";
+      state.readLoopActive = true;
+      updateConnUI();
+      addLog("INFO", "Forbundet via USB-C Web Serial (115200 baud).", "rx");
+      readSerialLoop(port);
+      setTimeout(() => { sendCommand("status"); sendCommand("cal list"); }, 250);
+    } catch (e) {
+      addLog("ERR", "USB-C forbindelse afbrudt: " + e.message, "err");
+    }
+  }
+
+  async function readSerialLoop(port) {
+    const decoder = new TextDecoderStream();
+    const pipePromise = port.readable.pipeTo(decoder.writable).catch(() => {});
+    const reader = decoder.readable.getReader();
+    state.reader = reader;
+    let buf = "";
+    try {
+      while (state.readLoopActive) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value) {
+          buf += value;
+          const lines = buf.split(/\r?\n/);
+          buf = lines.pop() || "";
+          for (const l of lines) parseSerialLine(l);
+        }
+      }
+    } catch (e) {
+      if (state.readLoopActive) addLog("ERR", "Læsefejl: " + e.message, "err");
+    } finally {
+      reader.releaseLock();
+      await pipePromise;
+    }
+  }
+
+  async function disconnectSerial() {
+    state.readLoopActive = false;
+    try { if (state.reader) await state.reader.cancel(); } catch (_) {}
+    try { if (state.writer) state.writer.releaseLock(); } catch (_) {}
+    try { if (state.port) await state.port.close(); } catch (_) {}
+    state.port = null; state.reader = null; state.writer = null;
+    state.mode = "disconnected";
+    updateConnUI();
+    addLog("INFO", "USB-C afbrudt.", "rx");
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    initSpectrum();
+    renderGrid();
+    updateConnUI();
+    updateCounters();
+
+    $("btnSerial").addEventListener("click", () => {
+      if (state.mode === "serial") disconnectSerial(); else connectSerial();
+    });
+    $("btnDemo").addEventListener("click", () => {
+      if (state.mode === "demo") stopDemo(); else startDemo();
+    });
+
+    $("btnStart").addEventListener("click", () => sendCommand("start"));
+    $("btnStop").addEventListener("click", () => sendCommand("stop"));
+    $("btnHome").addEventListener("click", () => sendCommand("home"));
+    $("btnDiag").addEventListener("click", () => sendCommand("diag"));
+    $("btnRead").addEventListener("click", () => sendCommand("read"));
+    $("btnUnjam").addEventListener("click", () => sendCommand("wheel unjam"));
+    $("btnLed").addEventListener("click", () => sendCommand(state.ledOn ? "led off" : "led on"));
+
+    $("dBowlHz").addEventListener("input", (e) => {
+      $("dBowlHzVal").textContent = Number(e.target.value).toFixed(1) + " Hz";
+    });
+    $("dBowlAmp").addEventListener("input", (e) => {
+      $("dBowlAmpVal").textContent = e.target.value + " %";
+    });
+    $("btnBowlApply").addEventListener("click", () => {
+      sendCommand("bowl " + $("dBowlHz").value + " " + $("dBowlAmp").value);
+    });
+    $("btnBowlOff").addEventListener("click", () => sendCommand("bowl off"));
+
+    $("btnBinGo").addEventListener("click", () => sendCommand("bin " + state.selectedBin));
+    $("btnBinCal").addEventListener("click", () => {
+      const name = ($("dCalName").value || ("Farve_" + state.selectedBin)).trim().replace(/\s+/g, "_");
+      sendCommand("cal " + state.selectedBin + " " + name);
+    });
+
+    $("dCliForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = $("dCliInput");
+      if (inp.value.trim()) { sendCommand(inp.value); inp.value = ""; }
+    });
+    $("btnClearLog").addEventListener("click", () => { $("dLog").innerHTML = ""; });
+  });
+})();
+
+  </script>
 </body>
 </html>

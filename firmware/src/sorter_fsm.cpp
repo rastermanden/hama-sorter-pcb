@@ -1,5 +1,6 @@
 #include "sorter_fsm.h"
 #include <Arduino.h>
+#include <string.h>
 #include "config.h"
 
 SorterFsm::SorterFsm(BowlSpwm& bowl, MotionXY& motion, ColorSensor& sensor)
@@ -19,8 +20,27 @@ const char* SorterFsm::getStateName() const {
     return "UNKNOWN";
 }
 
+void SorterFsm::recordMeasurement(const float norm[8], uint16_t clearVal, const SorterMath::MatchResult& match) {
+    for (int i = 0; i < 8; ++i) lastNorm_[i] = norm[i];
+    lastClear_ = clearVal;
+    lastMatch_ = match;
+    hasLastMeas_ = true;
+}
+
+float SorterFsm::getBeadsPerMin() const {
+    if (dropHistCount_ == 0) return 0.0f;
+    uint32_t now = millis();
+    uint32_t count = 0;
+    for (uint8_t i = 0; i < dropHistCount_; ++i) {
+        if (now - dropTimesMs_[i] <= 60000UL) {
+            ++count;
+        }
+    }
+    return static_cast<float>(count);
+}
+
 void SorterFsm::start() {
-    if (state_ != SorterState::IDLE && state_ != SorterState::PAUSED_JAM) return;
+    if (state_ != SorterState::IDLE && state_ != SorterState::PAUSED_JAM && state_ != SorterState::ERROR) return;
     if (!sensor_.isInitialized()) {
         Serial.println("[FSM] ERROR: AS7341 not initialized — run 'diag' first.");
         state_ = SorterState::ERROR;
@@ -70,11 +90,9 @@ void SorterFsm::tick() {
         }
 
         case SorterState::FEEDING: {
-            // Only advance if a bead is waiting at the IR gate OR there are beads already in flight to flush
             if (!beadWaiting && ring_.inFlightCount() == 0) {
                 return;
             }
-            // Check which bead sits at 5:00 and will drop into 6:00 on the next pocket advance
             pendingDropBin_ = ring_.peekNextDrop();
             if (pendingDropBin_ != SorterMath::WheelRingBuffer::EMPTY) {
                 state_ = SorterState::MOVING_XY;
@@ -101,9 +119,6 @@ void SorterFsm::tick() {
         }
 
         case SorterState::DROPPING: {
-            // Advance bead wheel 1 pocket (30 deg):
-            //   - Pocket at 5:00 moves into 6:00 and drops into the positioned XY bin
-            //   - Pocket at 2:00/2:40 moves into 3:00 measurement station
             WheelStepResult res = motion_.stepWheelOnePocket();
             if (res == WheelStepResult::JAMMED) {
                 bowl_.stop();
@@ -118,7 +133,16 @@ void SorterFsm::tick() {
                 if (droppedBin == Config::UNKNOWN_BIN) {
                     ++unknownCount_;
                 }
-                // Wait briefly for bead to finish falling through Ø6.8 mm chute before XY moves again
+                dropTimesMs_[dropHistHead_] = millis();
+                dropHistHead_ = static_cast<uint8_t>((dropHistHead_ + 1) % DROP_HIST_SIZE);
+                if (dropHistCount_ < DROP_HIST_SIZE) ++dropHistCount_;
+                lastDropBin_ = droppedBin;
+                ++dropSeq_;
+                Serial.printf("[DROP] Bin %u | total=%lu | bin_count=%lu | unknown=%lu\n",
+                              static_cast<unsigned>(droppedBin),
+                              static_cast<unsigned long>(totalSorted_),
+                              static_cast<unsigned long>(binCounts_[droppedBin]),
+                              static_cast<unsigned long>(unknownCount_));
                 delay(Config::DROP_SETTLE_MS);
             }
             state_ = SorterState::MEASURING;
@@ -132,8 +156,10 @@ void SorterFsm::tick() {
             if (sensor_.readSpectrum(raw, norm) && raw.clear >= Config::MIN_CLEAR_COUNTS) {
                 SorterMath::MatchResult m = sensor_.classify(norm);
                 ring_.setAtMeasure(static_cast<int8_t>(m.bin));
-                Serial.printf("[MEASURE] Bin %2u (%s) | dist=%.3f cos=%.3f | CLR=%u\n",
-                              m.bin, m.matchedName, m.euclideanDist, m.cosineSim, raw.clear);
+                recordMeasurement(norm, raw.clear, m);
+                Serial.printf("[MEASURE] Bin %2u (%s) | dist=%.3f cos=%.3f | CLR=%u | N=%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f\n",
+                              m.bin, m.matchedName, m.euclideanDist, m.cosineSim, raw.clear,
+                              norm[0], norm[1], norm[2], norm[3], norm[4], norm[5], norm[6], norm[7]);
             } else {
                 ring_.setAtMeasure(SorterMath::WheelRingBuffer::EMPTY);
             }

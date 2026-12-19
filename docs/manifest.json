@@ -1,6 +1,6 @@
 {
-  "name": "Hama Midi Farvesorterer — ESP32-S3 Firmware",
-  "version": "1.0.0",
+  "name": "Hama Midi Farvesorterer — ESP32-S3 Firmware (Wi-Fi Web Dashboard)",
+  "version": "1.1.0",
   "new_install_prompt_erase": false,
   "builds": [
     {

@@ -3,7 +3,7 @@
 
 namespace Config {
 
-constexpr const char* FW_VERSION = "1.0.0";
+constexpr const char* FW_VERSION = "1.1.0";
 
 // --- Module 3: 6x6 = 36-Bin XY Stage Kinematics (cad/params_m3.py) ---
 constexpr uint8_t BIN_COLS          = 6;
@@ -60,5 +60,11 @@ constexpr uint16_t BEAD_GATE_DEBOUNCE_MS   = 25;
 constexpr uint16_t DROP_SETTLE_MS          = 110;          // Gravity drop time through Ø6.8 mm chute
 constexpr float    DEFAULT_MATCH_THRESHOLD = 0.18f;        // Max Euclidean distance in unit-normalized 8D space
 constexpr uint16_t MIN_CLEAR_COUNTS        = 150;          // Below this => pocket is empty (dark chamber)
+
+// --- Built-in Wi-Fi Webserver & mDNS ---
+constexpr const char* WIFI_AP_SSID      = "HamaSorter";
+constexpr const char* WIFI_AP_PASS      = "hamasorter";
+constexpr const char* WIFI_MDNS_HOST    = "hamasorter";
+constexpr uint32_t    WIFI_STA_TIMEOUT_MS = 8000;
 
 } // namespace Config

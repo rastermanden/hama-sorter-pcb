@@ -25,6 +25,9 @@ public:
     bool calibrateBin(uint8_t bin, const char* name, float avgNormOut[8]);
     void clearAllProfiles();
     void printProfiles() const;
+    const SorterMath::ColorProfile& getProfile(uint8_t bin) const {
+        return profiles_[bin < Config::BIN_COUNT ? bin : Config::UNKNOWN_BIN];
+    }
 
     void  setMatchThreshold(float thresh);
     float getMatchThreshold() const { return matchThreshold_; }
