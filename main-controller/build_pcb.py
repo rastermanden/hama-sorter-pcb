@@ -159,7 +159,7 @@ place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C9", "1uF", 13.0, 51.5, r
 place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C10", "10uF", 13.0, 46.5, rot_deg=0, pin_nets={"1": "+3V3", "2": "GND"})
 place_fp("Capacitor_SMD.pretty", "C_0603_1608Metric", "C11", "100nF", 17.0, 56.0, rot_deg=90, pin_nets={"1": "+3V3", "2": "GND"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R9", "1k", 44.5, 54.0, rot_deg=90, pin_nets={"1": "STATUS_LED", "2": "STAT_LED_A"})
-place_fp("LED_SMD.pretty", "LED_0603_1608Metric", "D7", "BLUE_STAT", 44.5, 50.0, rot_deg=90, pin_nets={"2": "STAT_LED_A", "1": "GND"})
+place_fp("LED_SMD.pretty", "LED_0603_1608Metric", "D7", "RED_STAT", 44.5, 50.0, rot_deg=90, pin_nets={"2": "STAT_LED_A", "1": "GND"})
 
 # --- 2. USB-C Receptacle (left edge) + ESD + CC + OR-ing Schottky ---
 usb_nets = {
@@ -203,7 +203,7 @@ place_fp("Package_TO_SOT_SMD.pretty", "SOT-223-3_TabPin2", "U7", "AMS1117-3.3", 
 place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C7", "10uF", 26.0, 39.5, rot_deg=0, pin_nets={"1": "+5V", "2": "GND"})
 place_fp("Capacitor_SMD.pretty", "C_0805_2012Metric", "C8", "22uF", 39.5, 35.5, rot_deg=90, pin_nets={"1": "+3V3", "2": "GND"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R4", "1k", 40.5, 31.8, rot_deg=0, pin_nets={"1": "+5V", "2": "LED_5V_A"})
-place_fp("LED_SMD.pretty", "LED_0603_1608Metric", "D4", "GREEN_5V", 44.0, 31.8, rot_deg=0, pin_nets={"2": "LED_5V_A", "1": "GND"})
+place_fp("LED_SMD.pretty", "LED_0603_1608Metric", "D4", "WHITE_5V", 44.0, 31.8, rot_deg=0, pin_nets={"2": "LED_5V_A", "1": "GND"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R5", "1k", 41.0, 41.0, rot_deg=0, pin_nets={"1": "+3V3", "2": "LED_3V3_A"})
 place_fp("LED_SMD.pretty", "LED_0603_1608Metric", "D5", "RED_3V3", 44.5, 41.0, rot_deg=0, pin_nets={"2": "LED_3V3_A", "1": "GND"})
 
@@ -247,7 +247,7 @@ place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R12", "10k", 50.5, 17.5, r
          pin_nets={"1": "COIL_IN2", "2": "GND"})
 place_fp("Resistor_SMD.pretty", "R_0603_1608Metric", "R14", "1k", 68.5, 11.5, rot_deg=0,
          pin_nets={"1": "COIL_IN1", "2": "COIL_LED_A"})
-place_fp("LED_SMD.pretty", "LED_0603_1608Metric", "D9", "YELLOW_COIL", 68.5, 8.5, rot_deg=0,
+place_fp("LED_SMD.pretty", "LED_0603_1608Metric", "D9", "RED_COIL", 68.5, 8.5, rot_deg=0,
          pin_nets={"2": "COIL_LED_A", "1": "GND"})
 
 # --- 6. 3x Endstops (J6, J7, J8) + 7-pin JST-XH Sensor Bus (J9) + I2C Pull-ups ---
