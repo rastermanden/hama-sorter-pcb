@@ -1,0 +1,40 @@
+* Hama Sorter v1 - Power Tree Headroom & Thermal Dissipation
+* 24V -> AOD4185 RPP (15 mOhm) -> TPS5430DDAR 5V Buck (eta~88%) -> AMS1117-3.3 LDO
+* Peak load: 420 mA on 3.3V (ESP32-S3 Wi-Fi TX burst + TMC2209 VIO + sensors)
+*            + 55 mA direct on 5V (2x 5000K CRI90 LEDs + gate driver) = 475 mA total on 5V
+
+V24 v24_in 0 DC 24.0
+Rrpp v24_in v24_prot 0.015
+
+* Buck regulator output modeled as 4.994V (R1=30.9k, R2=10k, Vref=1.221V) with 0.04 ohm output impedance
+Vbuck v5_int 0 DC 4.994
+Rbuck v5_int v5 0.04
+
+* Direct 5V load (sensor LEDs 45mA + AHCT1G125 + USB/status)
+I5_direct v5 0 DC 0.055
+
+* AMS1117-3.3 LDO model (Vout = 3.30V, Iq = 5mA, dropout ~1.1V @ 420mA)
+Bldo v33 0 V = min(3.30, max(0, v(v5) - 1.10))
+Iq_ldo v5 0 DC 0.005
+* Pass element current from v5 to v33 (modeled by drawing I(I33_load) from v5)
+Bldo_in v5 0 I = i(V33_sense)
+V33_sense v33 v33_load DC 0
+* Peak 3.3V load: 420 mA (ESP32-S3 Wi-Fi peak 355mA + 3x TMC VIO 30mA + sensor 20mA + endstops/LED 15mA)
+I33_load v33_load 0 DC 0.420
+
+.op
+.control
+run
+let v5_val = v(v5)
+let v33_val = v(v33_load)
+let i5_tot = 0.055 + 0.005 + 0.420
+let p_5v_out = v5_val * i5_tot
+let p_buck_loss = p_5v_out * (1/0.88 - 1)
+let v_headroom = v5_val - v33_val - 1.10
+let p_ldo = (v5_val - v33_val) * 0.420 + v5_val * 0.005
+let tj_ldo = 25 + p_ldo * 55
+let tj_buck = 25 + p_buck_loss * 40
+print v5_val v33_val i5_tot p_5v_out p_buck_loss v_headroom p_ldo tj_ldo tj_buck
+quit
+.endc
+.end

@@ -1,0 +1,29 @@
+* Hama Sorter v1 - Sensor-PCB 2x Cree JB3030AWT 5000K CRI90 LED Current Stability across 5V +/-5%
+* Each LED: Vf ~ 2.75V @ ~22.5 mA, R_lim = 100 ohm (0603), switched via AO3400A (Rds(on) ~ 35 mOhm @ Vgs=3.3V)
+
+V5 v5 0 DC 5.0
+Vctrl gate 0 DC 3.3
+
+Rled1 v5 a1 100
+Rled2 v5 a2 100
+
+Dled1 a1 drain D_JB3030
+Dled2 a2 drain D_JB3030
+.model D_JB3030 D(Is=1e-18 N=2.65 Rs=2.5)
+
+* AO3400A low-side MOSFET
+M1 drain gate 0 0 M_AO3400A
+.model M_AO3400A NMOS(Level=1 Vto=1.05 Kp=15 Rd=0.015 Rs=0.015)
+
+.dc V5 4.75 5.25 0.25
+.control
+run
+let i_led1 = -i(V5) / 2
+let i_tot = -i(V5)
+let vf_led = v(a1) - v(drain)
+let p_r1 = (v(v5) - v(a1)) * i_led1
+let v_ds = v(drain)
+print v(v5) i_led1 i_tot vf_led p_r1 v_ds
+quit
+.endc
+.end

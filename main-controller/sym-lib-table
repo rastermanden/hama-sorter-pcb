@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "hama_main")(type "KiCad")(uri "${KIPRJMOD}/hama_main_controller.kicad_sym")(options "")(descr ""))
+)
