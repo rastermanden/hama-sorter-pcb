@@ -1,5 +1,5 @@
 * Hama Bead Sorter v1 - Bowl Feeder Coil Driver Comparison (ngspice)
-* Part A: DRV8870DDAR (C86590) 24V Bipolar H-Bridge with 80 Hz sinusoidal SPWM (DDS, f_pwm = 10 kHz, m = 0.85)
+* Part A: DRV8870DDAR (C86590) 24V Bipolar H-Bridge with 80 Hz sinusoidal SPWM (DDS, f_pwm = 20 kHz, m = 0.85)
 *         + R_ISEN = 0.10 Ohm 1W shunt (I_TRIP = 3.30 A @ VREF = 3.3 V)
 * Part B: Baseline Single Low-Side MOSFET + SS54 Flyback Diode (80 Hz 50% PWM) for direct demagnetization comparison
 * Load:   24V DC bowl-feeder electromagnet coil (R_coil = 10 Ohm, L_coil = 20 mH, tau = 2.0 ms)
@@ -11,11 +11,11 @@
 .param RDS_LS=0.280
 .param RISEN=0.10
 
-* === PART A: DRV8870DDAR Bipolar H-Bridge (80 Hz Sinusoidal SPWM @ 10 kHz carrier) ===
+* === PART A: DRV8870DDAR Bipolar H-Bridge (80 Hz Sinusoidal SPWM @ 20 kHz carrier) ===
 V24_A   vm_a   0 DC {VBUS}
-* Reference 80 Hz sine wave (modulation index m = 0.85) & 10 kHz triangle carrier
+* Reference 80 Hz sine wave (modulation index m = 0.85) & 20 kHz triangle carrier
 B_sine  vsin   0 V = 0.85 * sin(2 * 3.1415926535 * 80 * time)
-V_tri   vtri   0 PULSE(-1 1 0 49.9u 49.9u 0.1u 100u)
+V_tri   vtri   0 PULSE(-1 1 0 24.95u 24.95u 0.1u 50u)
 
 * Complementary SPWM gate drive (IN1 = vsin > vtri, IN2 = -vsin > vtri -> active bipolar drive!)
 B_in1   in1    0 V = (v(vsin) > v(vtri)) ? 3.3 : 0

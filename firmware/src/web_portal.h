@@ -5,13 +5,14 @@
 #include "bowl_spwm.h"
 #include "motion_xy.h"
 #include "color_sensor.h"
+#include "feed_sensor.h"
 #include "sorter_fsm.h"
 
 class Cli;
 
 class WebPortal {
 public:
-    WebPortal(BowlSpwm& bowl, MotionXY& motion, ColorSensor& sensor, SorterFsm& fsm, Cli& cli);
+    WebPortal(BowlSpwm& bowl, MotionXY& motion, ColorSensor& sensor, FeedSensor& feed, SorterFsm& fsm, Cli& cli);
 
     void begin();
     void poll();
@@ -38,6 +39,7 @@ private:
     BowlSpwm&    bowl_;
     MotionXY&    motion_;
     ColorSensor& sensor_;
+    FeedSensor&  feed_;
     SorterFsm&   fsm_;
     Cli&         cli_;
 

@@ -6,8 +6,8 @@
 #include "cli.h"
 #include "web_dashboard_html.h"
 
-WebPortal::WebPortal(BowlSpwm& bowl, MotionXY& motion, ColorSensor& sensor, SorterFsm& fsm, Cli& cli)
-    : bowl_(bowl), motion_(motion), sensor_(sensor), fsm_(fsm), cli_(cli) {}
+WebPortal::WebPortal(BowlSpwm& bowl, MotionXY& motion, ColorSensor& sensor, FeedSensor& feed, SorterFsm& fsm, Cli& cli)
+    : bowl_(bowl), motion_(motion), sensor_(sensor), feed_(feed), fsm_(fsm), cli_(cli) {}
 
 void WebPortal::begin() {
     prefs_.begin("hama_wifi", false);
@@ -169,6 +169,13 @@ void WebPortal::handleStatus() {
     j += "\"bowl_throttled\":"; j += bowl_.isThrottled() ? "true" : "false"; j += ",";
     j += "\"led_on\":"; j += sensor_.isLedOn() ? "true" : "false"; j += ",";
     j += "\"bead_gate\":"; j += sensor_.isBeadAtGateRaw() ? "true" : "false"; j += ",";
+    j += "\"feed_rate\":"; j += String(fsm_.getFeedRateHz(), 2); j += ",";
+    j += "\"feed_idle_ms\":"; j += String(fsm_.getFeedIdleMs()); j += ",";
+    j += "\"feed_esc_level\":"; j += String(fsm_.getFeedEscLevel()); j += ",";
+    j += "\"feed_raw\":"; j += String(fsm_.getFeedRaw()); j += ",";
+    j += "\"feed_baseline\":"; j += String(fsm_.getFeedBaseline()); j += ",";
+    j += "\"feed_starved\":"; j += fsm_.isFeedStarved() ? "true" : "false"; j += ",";
+    j += "\"feed_blocked\":"; j += fsm_.isFeedBlocked() ? "true" : "false"; j += ",";
     j += "\"wifi_mode\":\""; j += staMode_ ? "STA" : "AP"; j += "\",";
     j += "\"wifi_ssid\":\""; j += jsonEscape(activeSsid_.c_str()); j += "\",";
     j += "\"ip\":\""; j += getIpString(); j += "\",";

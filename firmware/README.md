@@ -15,9 +15,10 @@ pio device monitor       # Åbn USB-C Serial CLI (115200 baud)
 ```
 
 ## Kør C++17 Host Unit Tests
-Tester 6×6 bakkekoordinater, 12-lommers ringbuffer (3-lommers 3:00→6:00 sporing + 0-drift step-akkumulator), normaliseret 8-kanals spektral klassificering og SPWM-sinustabel-symmetri (`DC avg == 0`):
+Tester 6×6 bakkekoordinater, 12-lommers ringbuffer (3-lommers 3:00→6:00 sporing + 0-drift step-akkumulator), normaliseret 8-kanals spektral klassificering, SPWM-sinustabel-symmetri (`DC avg == 0`) og DRV8870 slow-decay/brake-mapping:
 ```bash
 g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/include firmware/test/test_sorter_math.cpp -lm -o /tmp/test_sorter_math && /tmp/test_sorter_math
+pio test -e native       # Feed-sensor + eskalering (PlatformIO native)
 ```
 
 ## Verificeret ESP32-S3 Pinout (1:1 mod `main-controller/hama_main_controller.kicad_sch`)
@@ -32,6 +33,8 @@ g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/include firmware/test/test_sorte
 | `I2C_SDA / I2C_SCL` | `IO9 / IO10` | 17 / 18 | `AS7341` (0x39, 400 kHz, 4,7 kΩ pull-ups) |
 | `LED_EN` | `IO11` | 19 | Aktiv-HØJ gate til `AO3400A` (2× Cree 5000K CRI90 LED'er) |
 | `BEAD_GATE` | `IO12` | 20 | `ITR8307` IR-perlegate (10 kΩ pull-up, aktiv-LAV ved perle) |
+| `FEED_GATE` | `IO1` | ADC1_CH0 | M1-udløb `PT334-6C` (analog; 10 kΩ pull-up + 100 nF på næste hovedkort-rev.) |
+| `FEED_IR_EN` | `IO2` | — | M1-udløb `IR333-A` via 100 Ω (aktiv-HØJ). `J10` kommer i næste PCB-revision |
 | `X_END / Y_END / WHEEL_HOME` | `IO14 / IO21 / IO47` | 22 / 23 / 24 | Endstops (10 kΩ pull-up + 100 nF debounce, aktiv-LAV) |
 | `STATUS_LED` | `IO48` | 25 | Blå status-LED `D7` (aktiv-HØJ) |
 
@@ -42,4 +45,5 @@ g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/include firmware/test/test_sorte
 - `wheel step`, `wheel unjam`
 - `led <on|off>`, `read`
 - `cal <0..35> <name>`, `cal list`, `cal clear`
+- `feed sensor`, `feed shake`, `feed sweep`
 - `start`, `stop`

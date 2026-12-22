@@ -5,7 +5,7 @@ All circuits are located in `sim/` and verified with `ngspice -b`.
 ## 1. Bowl-Feeder Bipolar H-Bridge vs. Single MOSFET (`sim/coil_driver.cir`)
 
 - **Load:** 24 V DC vibratory bowl-feeder electromagnet coil (`R = 10 Ω`, `L = 20 mH`, `τ = 2.0 ms`)
-- **Drive:** `DRV8870DDAR` (`C86590`, 45 V / 3.6 A, `Rds(on) HS+LS = 565 mΩ`), 80 Hz sinusoidal SPWM (DDS, 10 kHz carrier, `m = 0.85`), `R_ISEN = 0.10 Ω` 1 W (`I_TRIP = 3.30 A @ VREF = 3.3 V`)
+- **Drive:** `DRV8870DDAR` (`C86590`, 45 V / 3.6 A, `Rds(on) HS+LS = 565 mΩ`), 80 Hz sinusoidal SPWM (DDS, 20 kHz carrier, `m = 0.85`), `R_ISEN = 0.10 Ω` 1 W (`I_TRIP = 3.30 A @ VREF = 3.3 V`)
 - **Baseline:** Single low-side MOSFET + `SS54` flyback diode at 80 Hz, 50% PWM
 
 | Metric (steady-state, 25–50 ms) | DRV8870 Bipolar H-Bridge (SPWM) | Single MOSFET + Flyback |

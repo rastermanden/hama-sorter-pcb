@@ -144,17 +144,52 @@ static void testSpwmLutSymmetry() {
     for (size_t i = 0; i < 256; ++i) {
         EXPECT_TRUE(lut.table[i] == -lut.table[(i + 128) & 255], "exact half-wave antisymmetry");
         auto d = SorterMath::mapBipolarDuty(lut.table[i], 0.60f, 1023);
-        EXPECT_TRUE(!(d.in1 > 0 && d.in2 > 0), "never shoot-through both IN1 & IN2 active");
+        // Slow decay: at least one input is HIGH (drive or brake). Never both LOW (coast).
+        EXPECT_TRUE(d.in1 == 1023 || d.in2 == 1023, "slow-decay: one side held HIGH");
         netDuty += static_cast<int32_t>(d.in1) - static_cast<int32_t>(d.in2);
     }
     EXPECT_TRUE(netDuty == 0, "bipolar H-bridge net DC duty == 0");
 }
 
-int main() {
+static void testBipolarSlowDecayMapping() {
+    constexpr uint16_t MAXD = 1023;
+
+    auto z = SorterMath::mapBipolarDuty(0, 0.60f, MAXD);
+    EXPECT_TRUE(z.in1 == MAXD && z.in2 == MAXD, "zero sample -> both HIGH/brake");
+    auto za = SorterMath::mapBipolarDuty(800, 0.0f, MAXD);
+    EXPECT_TRUE(za.in1 == MAXD && za.in2 == MAXD, "zero amplitude -> both HIGH/brake");
+
+    // Positive half: IN1 held HIGH, IN2 PWM with (1-d)
+    auto p = SorterMath::mapBipolarDuty(1000, 0.60f, MAXD);
+    uint16_t dutyP = static_cast<uint16_t>(lroundf(0.60f * MAXD));
+    EXPECT_TRUE(p.in1 == MAXD, "positive half IN1 = 1");
+    EXPECT_TRUE(p.in2 == static_cast<uint16_t>(MAXD - dutyP), "positive half IN2 PWM (1-d)");
+
+    // Negative half mirrored: IN2 held HIGH, IN1 PWM with (1-d)
+    auto n = SorterMath::mapBipolarDuty(-1000, 0.60f, MAXD);
+    EXPECT_TRUE(n.in2 == MAXD, "negative half IN2 = 1");
+    EXPECT_TRUE(n.in1 == static_cast<uint16_t>(MAXD - dutyP), "negative half IN1 PWM (1-d)");
+    EXPECT_TRUE(p.in1 == n.in2 && p.in2 == n.in1, "positive/negative mapping is mirrored");
+
+    // Full-scale peak: drive leg HIGH, other leg LOW (no brake interval)
+    auto peak = SorterMath::mapBipolarDuty(1000, 1.0f, MAXD);
+    EXPECT_TRUE(peak.in1 == MAXD && peak.in2 == 0, "full +peak: IN1=1 IN2=0 drive");
+    auto npeak = SorterMath::mapBipolarDuty(-1000, 1.0f, MAXD);
+    EXPECT_TRUE(npeak.in2 == MAXD && npeak.in1 == 0, "full -peak: IN2=1 IN1=0 drive");
+}
+
+int run_sorter_math_tests() {
     testBinCoordinates();
     testWheelRingBuffer();
     testSpectralClassifier();
     testSpwmLutSymmetry();
+    testBipolarSlowDecayMapping();
     std::printf("Unit tests finished: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;
 }
+
+#ifndef PIO_UNIT_TESTING
+int main() {
+    return run_sorter_math_tests();
+}
+#endif

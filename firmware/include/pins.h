@@ -39,6 +39,12 @@ constexpr uint8_t I2C_SCL       = 10;  // U1 Pin 18 (IO10) - 4.7k pull-up R19
 constexpr uint8_t LED_EN        = 11;  // U1 Pin 19 (IO11) - Active HIGH -> Q1 AO3400A gate
 constexpr uint8_t BEAD_GATE     = 12;  // U1 Pin 20 (IO12) - ITR8307 collector, 10k pull-up, Active LOW
 
+// --- M1 exit-chute feed sensor (J10 4-pin JST-XH — next main-board revision) ---
+// GPIO1 = ADC1_CH0 (analog, works with Wi-Fi). GPIO2 drives IR LED via 100R.
+// Verified free: existing map uses 4-18, 21, 38-40, 47, 48. IO19/20 = USB. IO35-37 = PSRAM.
+constexpr uint8_t FEED_GATE     = 1;   // GPIO1 / ADC1_CH0 - PT334-6C collector, 10k pull-up + 100nF (on next PCB)
+constexpr uint8_t FEED_IR_EN    = 2;   // GPIO2 - IR333-A anode via 100R, Active HIGH
+
 // --- Endstops (J6/J7/J8: 10k pull-up + 100nF debounce, Active LOW when triggered) ---
 constexpr uint8_t X_END         = 14;  // U1 Pin 22 (IO14)
 constexpr uint8_t Y_END         = 21;  // U1 Pin 23 (IO21)

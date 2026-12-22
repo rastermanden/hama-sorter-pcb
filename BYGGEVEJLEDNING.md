@@ -45,6 +45,9 @@ Upload fab-filerne direkte til JLCPCB (**2-lags, 1,6 mm FR-4, 1 oz kobber, Singl
 | 3 | **Mekanisk mikroswitch (endstop)** | Standard 3-pin med **9,5 mm M2.5 hulafstand** (KW11 / SS-5GL type) |
 | 1 | **24 V DC strømforsyning** | Min. 5 A (120 W), f.eks. Mean Well LRS-150-24 |
 | 1 | **USB-C datakabel** | Til flash og seriel log på ESP32-S3 |
+| 1 | **IR333-A IR-LED (940 nm, 5 mm THT)** | LCSC `C264290` — lysgiver i M1-udløbssliskens ene væg |
+| 1 | **PT334-6C fototransistor (5 mm THT)** | LCSC `C264296` — modtager i den modsatte væg |
+| 1 | **4-pin JST-XH kabel 30–40 cm** | `J10` på næste hovedkort-revision: `+3V3`, `GND`, `FEED_IR_EN`, `FEED_GATE` |
 
 ### C. Mekanisk hardware, stænger, remme & materialer
 
@@ -127,6 +130,37 @@ Alle 19 STL-filer er verificeret 100 % watertight (`0` degenererede flader) og p
    - Sænk skålen ned så stålankeret hviler plant på følerbladet, spænd alle 6 øverste M3-skruer jævnt til, og træk følerbladet ud.
    - **Kontrol:** Tryk let ned på skålen — den skal fjedre elastisk uden at stålankeret rammer magneten under normal drift (hård metallisk klirren ved opstart = luftspalten er for lille eller amplituden er for høj).
 6. **Udløbssliske & akryllåg:** Skru `m1_exit_chute` fast i sporet på skålens udløb så overgangen er helt glat uden trin. Læg det lasercuttede `m1_lid_acrylic` øverst på skålen.
+7. **Føder-udgangs lysbarriere (IR333-A + PT334-6C):** Se afsnit 3b herunder — monteres efter slisken er skruet fast, før første perletest.
+
+---
+
+## 3b. Føder-udgangs perlesensor (M1 exit chute)
+
+En IR-lysbarriere sidder på tværs af `m1_exit_chute` ved **`X = 60 mm`** (på den lige ~9,6° faldstrækning mellem knæet ved 26 mm og sliskeenden ved 122,5 mm). Den tæller perler der forlader Modul 1, så firmwaren kan se tom skål, for høj fødetakt og blokering mellem M1 og M2.
+
+### Mekanik
+- I den ene ydervæg: **IR333-A** (940 nm IR-LED, 5 mm THT, LCSC `C264290`).
+- I den modsatte ydervæg: **PT334-6C** (fototransistor, 5 mm THT, LCSC `C264296`).
+- Begge huse presses udefra ind i de **Ø5,1 mm × 6 mm** lommer. Foran hvert hus er der en **Ø1,5 mm** optisk blænde gennem restvæggen.
+- **Intet må rage ind i perlebanen.** Indervæggen skal forblive helt plan — tjek med en finger og med en 5 mm Hama-perle, at den glider forbi uden at hakke.
+- Sensorcentrum sidder **2,5 mm over sliskebunden** (perlens centrum).
+- Ledningerne føres ned gennem de lodrette faldhuller og bagud i kabelkanalen under slisken mod **+X** (samme vej som spolekablet mod hovedkortet).
+
+Print den opdaterede `cad/module1_bowl_feeder/m1_exit_chute.stl` (0,16 mm lag, 3 vægge). De to sensor-bosser vender udad; slisken kan stadig printes med U-sporet opad.
+
+### El & `J10` (kommer på næste hovedkort-revision)
+Denne PR ændrer **kun firmware + CAD**. `main-controller/` (skema/PCB/fab) får `J10` sammen med de øvrige kortændringer senere. Indtil da kan sensoren monteres mekanisk og ledningerne forberedes; firmware v1.2.0 forventer allerede benene:
+
+| `J10` pin | Signal | ESP32-S3 | Forbindelse ved sensoren |
+|---:|---|---|---|
+| 1 | **`+3V3`** | 3,3 V | PT334-6C collector-pull-up (10 kΩ, på næste PCB) |
+| 2 | **`GND`** | GND | IR-LED katode + fototransistor emitter |
+| 3 | **`FEED_IR_EN`** | **GPIO2** | IR333-A anode via **100 Ω** |
+| 4 | **`FEED_GATE`** | **GPIO1** (`ADC1_CH0`) | PT334-6C collector; 10 kΩ pull-up + 100 nF (på næste PCB) |
+
+GPIO1 er ADC1 og virker sammen med Wi-Fi. GPIO2 må ikke belastes ud over LED + 100 Ω.
+
+Når `J10` sidder på kortet: sæt kablet i, flash v1.2.0, kør `feed sensor` og før en perle forbi — `raw` skal falde kortvarigt og `beads` tælle op.
 
 ---
 
@@ -200,6 +234,7 @@ Alle 19 STL-filer er verificeret 100 % watertight (`0` degenererede flader) og p
 | **`J7`** | `Y_END` endstop | `+3V3` | `GND` | `Y_END` (sig) | — | — | — | — |
 | **`J8`** | `WHEEL_HOME` endstop | `+3V3` | `GND` | `WHEEL_HOME` | — | — | — | — |
 | **`J9`** | Sensor-bus (7-pin JST-XH) | **`+5V`** | **`+3V3`** | **`GND`** | **`I2C_SDA`** | **`I2C_SCL`** | **`LED_EN`** | **`BEAD_GATE`** |
+| **`J10`** | M1 føder-sensor (4-pin JST-XH, **næste PCB-rev.**) | **`+3V3`** | **`GND`** | **`FEED_IR_EN`** | **`FEED_GATE`** | — | — | — |
 
 > **Sensor Board (`J1`):** Pin 1–7 på `sensor-board/ J1` matcher **1:1** med `main-controller/ J9`! Brug et lige-igennem 7-pin JST-XH kabel (dobbelttjek at pin 1 `+5V` rammer pin 1 `+5V` i begge ender!).
 
@@ -253,7 +288,22 @@ Alle 3 drivere deler én enkelttråds UART-bus på ESP32-S3 via hardware-kodet `
 
 ---
 
-## 8. Fejlfinding (Hurtig guide)
+## 8. Testplan — føder-udgangs sensor
+
+Kør disse tests efter montering af lysbarrieren og flash af firmware **v1.2.0**. Indtil `J10` findes på hovedkortet, kan firmware-delen først køres når næste kort-revision er klar; mekanik og optik kan tjekkes med det samme.
+
+1. **Statisk farvetest:** 100 perler × 5 farver, herunder **sort**, **transparent** og **glimmer**. Hver perle føres langsomt forbi sensoren. Krav: hver perle giver præcis ét tælle-event (`feed sensor` / `feed_raw`).
+2. **Vibration uden perler:** 10 minutters skålvibration med tom sliske. Krav: **0** falske tællinger.
+3. **Blandet tælling:** 3 × 1000 blandede perler. Krav: højst **1 %** afvigelse mellem sensortælling og manuelt/optalt facit.
+4. **Tom skål:** Start sortering med tom skål. Krav: rød alarm **«Føder tom/blokeret»** og tilstand `FEED_STARVED` inden for ca. **20 s** (eskalering: amplitude → sweep 60–120 Hz → shake, to runder).
+5. **Tvungen M1→M2-blokering:** Lad føderen sende perler, men blokér indløbet til Modul 2. Krav: særskilt fejl **`FEED_BLOCKED`** / «Blokering M1→M2», ikke den samme alarm som tom skål.
+6. **Statisk/tør dag:** Gentag punkt 1 og 2 på en tør dag (lav luftfugtighed / mere statisk elektricitet). Krav: stadig ingen falske tællinger og transparente perler detekteres.
+
+Nyttige CLI-kommandoer: `feed sensor`, `feed shake`, `feed sweep`.
+
+---
+
+## 9. Fejlfinding (Hurtig guide)
 
 | Symptom | Sandsynlig årsag | Løsning |
 |---|---|---|
@@ -261,4 +311,6 @@ Alle 3 drivere deler én enkelttråds UART-bus på ESP32-S3 via hardware-kodet `
 | Hård metallisk klirren i Modul 1 | Stålanker rammer magnetpolen | Øg luftspalten til `1,5 mm` eller sænk SPWM-amplituden |
 | Dobbelt-perler i perlehjulet | TPU-wiper sidder for højt | Skub `m2_tpu_wiper` 0,5 mm længere ned i sporet ved kl. 1 |
 | Farver blandes (f.eks. hvid/gul) | Strølys ind i mørkekammeret | Sørg for at `m2_dark_chamber_cover` er **mat sort** og tæt mod huset |
+| Føder-alarm «Føder tom/blokeret» | Tom skål, perler sidder fast før sensoren, eller IR-huse sidder skævt | Fyld skålen, tjek at husene sidder helt i lommerne og at `feed sensor` viser stabil baseline |
+| `FEED_BLOCKED` / «Blokering M1→M2» | Perler forlader M1, men når ikke hjul-gaten | Rens 1,50 mm luftgabet og M2-indløbstragten |
 | XY-slæde mister steps | For løs GT2-rem eller for lav TMC-strøm | Stram GT2-remmen og sæt UART-strøm til `800 mA RMS` |

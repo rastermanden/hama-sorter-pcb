@@ -3,19 +3,21 @@
 #include <string.h>
 #include "config.h"
 
-SorterFsm::SorterFsm(BowlSpwm& bowl, MotionXY& motion, ColorSensor& sensor)
-    : bowl_(bowl), motion_(motion), sensor_(sensor) {}
+SorterFsm::SorterFsm(BowlSpwm& bowl, MotionXY& motion, ColorSensor& sensor, FeedSensor& feed)
+    : bowl_(bowl), motion_(motion), sensor_(sensor), feed_(feed) {}
 
 const char* SorterFsm::getStateName() const {
     switch (state_) {
-        case SorterState::IDLE:       return "IDLE";
-        case SorterState::HOMING:     return "HOMING";
-        case SorterState::FEEDING:    return "FEEDING";
-        case SorterState::MEASURING:  return "MEASURING";
-        case SorterState::MOVING_XY:  return "MOVING_XY";
-        case SorterState::DROPPING:   return "DROPPING";
-        case SorterState::PAUSED_JAM: return "PAUSED_JAM";
-        case SorterState::ERROR:      return "ERROR";
+        case SorterState::IDLE:         return "IDLE";
+        case SorterState::HOMING:       return "HOMING";
+        case SorterState::FEEDING:      return "FEEDING";
+        case SorterState::MEASURING:    return "MEASURING";
+        case SorterState::MOVING_XY:    return "MOVING_XY";
+        case SorterState::DROPPING:     return "DROPPING";
+        case SorterState::PAUSED_JAM:   return "PAUSED_JAM";
+        case SorterState::FEED_STARVED: return "FEED_STARVED";
+        case SorterState::FEED_BLOCKED: return "FEED_BLOCKED";
+        case SorterState::ERROR:        return "ERROR";
     }
     return "UNKNOWN";
 }
@@ -39,8 +41,65 @@ float SorterFsm::getBeadsPerMin() const {
     return static_cast<float>(count);
 }
 
+void SorterFsm::enterFeeding(uint32_t nowMs) {
+    savedFeedAmpPct_ = bowl_.getTargetAmpPct();
+    savedFeedFreqHz_ = bowl_.getFreqHz();
+    escalator_.reset(savedFeedAmpPct_, savedFeedFreqHz_, nowMs);
+    lastWheelGateMs_ = nowMs;
+    lastFeedBeadMs_ = 0;
+    bowl_.start();
+    state_ = SorterState::FEEDING;
+    stateEnteredMs_ = nowMs;
+}
+
+void SorterFsm::enterStarved() {
+    bowl_.stop();
+    sensor_.setLed(false);
+    state_ = SorterState::FEED_STARVED;
+    stateEnteredMs_ = millis();
+    Serial.println("[FSM] FEED_STARVED: Føder tom/blokeret — bowl stoppet. Fyld skålen og kør 'start'.");
+}
+
+void SorterFsm::enterBlocked() {
+    bowl_.stop();
+    sensor_.setLed(false);
+    state_ = SorterState::FEED_BLOCKED;
+    stateEnteredMs_ = millis();
+    Serial.println("[FSM] FEED_BLOCKED: Blokering M1→M2 — føder ser perler, hjul-gate ser ingen.");
+}
+
+void SorterFsm::applyEscalation(uint32_t nowMs) {
+    FeedEscAction act = escalator_.tick(nowMs, feed_.idleMs(), feed_.beadRateHz());
+    switch (act) {
+        case FeedEscAction::AMP_UP:
+            bowl_.setParams(escalator_.freqHz(), escalator_.ampPct());
+            Serial.printf("[FEED] Escalate amp -> %.0f%% (level %u)\n",
+                          escalator_.ampPct(), escalator_.level());
+            break;
+        case FeedEscAction::SWEEP_STEP:
+            bowl_.setFreq(escalator_.freqHz());
+            bowl_.setParams(escalator_.freqHz(), escalator_.ampPct());
+            Serial.printf("[FEED] Sweep %.1f Hz (best %.1f Hz, level %u)\n",
+                          escalator_.freqHz(), escalator_.bestFreqHz(), escalator_.level());
+            break;
+        case FeedEscAction::SHAKE:
+            bowl_.shakeBurst(Config::FEED_SHAKE_MS);
+            Serial.println("[FEED] Shake burst 300 ms @ 100%");
+            break;
+        case FeedEscAction::STARVED:
+            enterStarved();
+            break;
+        case FeedEscAction::NONE:
+            break;
+    }
+}
+
 void SorterFsm::start() {
-    if (state_ != SorterState::IDLE && state_ != SorterState::PAUSED_JAM && state_ != SorterState::ERROR) return;
+    if (state_ != SorterState::IDLE && state_ != SorterState::PAUSED_JAM &&
+        state_ != SorterState::ERROR && state_ != SorterState::FEED_STARVED &&
+        state_ != SorterState::FEED_BLOCKED) {
+        return;
+    }
     if (!sensor_.isInitialized()) {
         Serial.println("[FSM] ERROR: AS7341 not initialized — run 'diag' first.");
         state_ = SorterState::ERROR;
@@ -49,8 +108,7 @@ void SorterFsm::start() {
     if (!motion_.isHomed()) {
         state_ = SorterState::HOMING;
     } else {
-        bowl_.start();
-        state_ = SorterState::FEEDING;
+        enterFeeding(millis());
     }
     stateEnteredMs_ = millis();
     Serial.printf("[FSM] Started -> %s\n", getStateName());
@@ -65,14 +123,32 @@ void SorterFsm::stop() {
 }
 
 void SorterFsm::tick() {
+    feed_.poll();
+    const uint32_t now = millis();
+    const bool feedEvent = feed_.consumeBeadEvent();
+    if (feedEvent) {
+        lastFeedBeadMs_ = now;
+        escalator_.onBead(now);
+        if (state_ == SorterState::FEEDING) {
+            bowl_.setParams(escalator_.freqHz(), escalator_.ampPct());
+        }
+    }
+
     // Live queue-full throttling for the bowl feeder whenever running
     bool beadWaiting = sensor_.isBeadAtGate();
-    bowl_.setQueueThrottled(beadWaiting);
+    if (beadWaiting) lastWheelGateMs_ = now;
+    bool feedTooFast = feed_.beadRateHz() >= Config::FEED_RATE_HIGH_HZ;
+    bowl_.setQueueThrottled(beadWaiting || feedTooFast);
 
     switch (state_) {
         case SorterState::IDLE:
         case SorterState::PAUSED_JAM:
+        case SorterState::FEED_STARVED:
+        case SorterState::FEED_BLOCKED:
         case SorterState::ERROR:
+            if (state_ == SorterState::PAUSED_JAM) {
+                escalator_.setPaused(true, now);
+            }
             return;
 
         case SorterState::HOMING: {
@@ -83,13 +159,25 @@ void SorterFsm::tick() {
                 return;
             }
             ring_.reset();
-            bowl_.start();
-            state_ = SorterState::FEEDING;
-            stateEnteredMs_ = millis();
+            enterFeeding(millis());
             break;
         }
 
         case SorterState::FEEDING: {
+            escalator_.setPaused(false, now);
+
+            // Distinct M1→M2 blockage: exit sensor sees beads, wheel gate stays empty.
+            bool feedRecently = (lastFeedBeadMs_ != 0) &&
+                                ((now - lastFeedBeadMs_) < Config::FEED_M2_BLOCK_MS);
+            bool gateSilent = (now - lastWheelGateMs_) >= Config::FEED_M2_BLOCK_MS;
+            if (feedRecently && gateSilent) {
+                enterBlocked();
+                return;
+            }
+
+            applyEscalation(now);
+            if (state_ != SorterState::FEEDING) return;
+
             if (!beadWaiting && ring_.inFlightCount() == 0) {
                 return;
             }
@@ -122,6 +210,7 @@ void SorterFsm::tick() {
             WheelStepResult res = motion_.stepWheelOnePocket();
             if (res == WheelStepResult::JAMMED) {
                 bowl_.stop();
+                escalator_.setPaused(true, millis());
                 state_ = SorterState::PAUSED_JAM;
                 Serial.println("[FSM] PAUSED_JAM: Bead wheel jammed after 3 auto-unjam retries! Clear jam & run 'start'.");
                 return;
@@ -180,6 +269,10 @@ void SorterFsm::printStatus() const {
                   bowl_.isRunning() ? "ON" : "OFF",
                   bowl_.getFreqHz(), bowl_.getTargetAmpPct(), bowl_.getEffectiveAmpPct(),
                   bowl_.isThrottled() ? "(THROTTLED)" : "");
+    Serial.printf("  Feed IR:    raw=%ld base=%ld rate=%.1f/s idle=%lu ms esc=%u\n",
+                  static_cast<long>(feed_.raw()), static_cast<long>(feed_.baseline()),
+                  feed_.beadRateHz(), static_cast<unsigned long>(feed_.idleMs()),
+                  escalator_.level());
     Serial.printf("  Sorted:     total=%lu | unknown(bin %u)=%lu | jam_recoveries=%lu\n",
                   static_cast<unsigned long>(totalSorted_), Config::UNKNOWN_BIN,
                   static_cast<unsigned long>(unknownCount_),

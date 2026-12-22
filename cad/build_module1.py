@@ -491,6 +491,120 @@ def make_exit_chute():
         )
         chute = chute.cut(bh)
 
+    chute = _add_exit_feed_sensor(chute)
+    return chute
+
+
+def _chute_floor_z(x_pos: float) -> float:
+    """Floor Z of the exit chute at global X (horizontal to knee, then ~9.6 deg slope)."""
+    if x_pos <= P.M1_CHUTE_X_KNEE:
+        return P.M1_CHUTE_Z_START
+    span = P.M1_CHUTE_X_END - P.M1_CHUTE_X_KNEE
+    t = (x_pos - P.M1_CHUTE_X_KNEE) / span
+    return P.M1_CHUTE_Z_START + t * (P.M1_CHUTE_Z_END - P.M1_CHUTE_Z_START)
+
+
+def _add_exit_feed_sensor(chute):
+    """
+    IR light barrier across the M1 exit chute at X = M1_SENSOR_X.
+    IR333-A in one wall, PT334-6C in the opposite wall, both 5 mm THT.
+    Outer bosses hold 5.1 mm pockets 6 mm deep; 1.5 mm apertures pierce the
+    remaining inner wall. Inner bead-path walls stay flush — nothing protrudes.
+    A wire channel under the chute runs toward +X (coil-cable / controller route).
+    """
+    y0 = P.M1_CHUTE_Y
+    w_in = P.M1_CHUTE_INNER_W
+    wall = P.M1_CHUTE_WALL
+    w_out = w_in + 2.0 * wall
+    floor_t = 3.0
+    sx = P.M1_SENSOR_X
+    z_floor = _chute_floor_z(sx)
+    z_s = z_floor + P.M1_SENSOR_Z_OFF
+
+    y_inner_hi = y0 + w_in / 2.0
+    y_inner_lo = y0 - w_in / 2.0
+    y_outer_hi = y0 + w_out / 2.0
+    y_outer_lo = y0 - w_out / 2.0
+
+    # Boss extra so pocket depth + remaining inner wall fits without entering the bead path
+    boss_extra = (P.M1_SENSOR_POCKET_DEPTH + P.M1_SENSOR_INNER_WALL) - wall
+    if boss_extra < 0.4:
+        boss_extra = 0.4
+
+    boss_r = P.M1_SENSOR_BOSS_D / 2.0
+    pocket_r = P.M1_SENSOR_POCKET_D / 2.0
+    apert_r = P.M1_SENSOR_APERTURE / 2.0
+
+    # +Y boss (LED) and -Y boss (phototransistor)
+    boss_hi = cq.Solid.makeCylinder(
+        boss_r, boss_extra + 0.4,
+        cq.Vector(sx, y_outer_hi - 0.4, z_s), cq.Vector(0, 1, 0)
+    )
+    boss_lo = cq.Solid.makeCylinder(
+        boss_r, boss_extra + 0.4,
+        cq.Vector(sx, y_outer_lo + 0.4, z_s), cq.Vector(0, -1, 0)
+    )
+    chute = chute.union(cq.Workplane(obj=boss_hi)).union(cq.Workplane(obj=boss_lo))
+
+    y_boss_hi = y_outer_hi + boss_extra
+    y_boss_lo = y_outer_lo - boss_extra
+
+    # 5.1 mm pockets from the outer boss faces, depth 6 mm (housings sit outside the bead path)
+    pocket_hi = cq.Solid.makeCylinder(
+        pocket_r, P.M1_SENSOR_POCKET_DEPTH + 0.05,
+        cq.Vector(sx, y_boss_hi + 0.05, z_s), cq.Vector(0, -1, 0)
+    )
+    pocket_lo = cq.Solid.makeCylinder(
+        pocket_r, P.M1_SENSOR_POCKET_DEPTH + 0.05,
+        cq.Vector(sx, y_boss_lo - 0.05, z_s), cq.Vector(0, 1, 0)
+    )
+    chute = chute.cut(pocket_hi).cut(pocket_lo)
+
+    # 1.5 mm apertures through the remaining inner walls into the bead path (flush)
+    apert_hi = cq.Solid.makeCylinder(
+        apert_r, wall + boss_extra + 1.0,
+        cq.Vector(sx, y_inner_hi + 0.15, z_s), cq.Vector(0, 1, 0)
+    )
+    apert_lo = cq.Solid.makeCylinder(
+        apert_r, wall + boss_extra + 1.0,
+        cq.Vector(sx, y_inner_lo - 0.15, z_s), cq.Vector(0, -1, 0)
+    )
+    chute = chute.cut(apert_hi).cut(apert_lo)
+
+    # Underside wire channel follows the chute slope toward +X (coil-cable / controller route)
+    chan_x0 = sx - 2.0
+    chan_x1 = P.M1_CHUTE_X_END - 2.0
+
+    def under_wire_at(x_pos: float):
+        zf = _chute_floor_z(x_pos)
+        z_u = zf - floor_t
+        hw = P.M1_SENSOR_WIRE_W / 2.0
+        pts = [
+            cq.Vector(x_pos, y0 - hw, z_u - 0.05),
+            cq.Vector(x_pos, y0 + hw, z_u - 0.05),
+            cq.Vector(x_pos, y0 + hw, z_u + P.M1_SENSOR_WIRE_D),
+            cq.Vector(x_pos, y0 - hw, z_u + P.M1_SENSOR_WIRE_D),
+        ]
+        return cq.Wire.makePolygon(pts + [pts[0]])
+
+    wire_chan = cq.Solid.makeLoft(
+        [under_wire_at(chan_x0), under_wire_at(0.5 * (chan_x0 + chan_x1)), under_wire_at(chan_x1)],
+        ruled=True,
+    )
+    chute = chute.cut(wire_chan)
+
+    # Vertical drops from each pocket down into the underside channel
+    z_under = z_floor - floor_t
+    for y_drop in (y_outer_hi + 0.5 * boss_extra, y_outer_lo - 0.5 * boss_extra):
+        drop = (
+            cq.Workplane("XY")
+            .workplane(offset=z_under - 0.1)
+            .center(sx, y_drop)
+            .circle(1.4)
+            .extrude((z_s - 1.6) - (z_under - 0.1))
+        )
+        chute = chute.cut(drop)
+
     return chute
 
 

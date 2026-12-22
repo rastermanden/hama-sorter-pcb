@@ -27,8 +27,10 @@ header{position:sticky;top:0;z-index:20;background:rgba(14,17,22,.94);backdrop-f
 .stat-lbl{font-size:.74rem;color:var(--mut)}
 .stat-val{font-size:1.35rem;font-weight:700;font-family:var(--mono);margin-top:2px}
 .stat-val[data-state="FEEDING"],.stat-val[data-state="MEASURING"],.stat-val[data-state="MOVING_XY"],.stat-val[data-state="DROPPING"]{color:var(--ok)}
-.stat-val[data-state="PAUSED_JAM"],.stat-val[data-state="ERROR"]{color:var(--err)}
+.stat-val[data-state="PAUSED_JAM"],.stat-val[data-state="ERROR"],.stat-val[data-state="FEED_STARVED"],.stat-val[data-state="FEED_BLOCKED"]{color:var(--err)}
 .stat-val[data-state="HOMING"]{color:var(--warn)}
+.alarm{display:none;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.55);color:#fecaca;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:700}
+.alarm.show{display:block}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 button{font-family:inherit;font-size:.86rem;font-weight:600;border-radius:9px;border:1px solid var(--brd);background:var(--surf2);color:var(--txt);padding:9px 13px;cursor:pointer;transition:.12s}
 button:active{transform:scale(.97)}
@@ -102,6 +104,8 @@ input[type=text],input[type=password]{background:#0b0e13;border:1px solid var(--
     <div class="stat"><div class="stat-lbl">Aktuel tilstand</div><div class="stat-val" id="stState" data-state="IDLE">Idle</div></div>
   </div>
 
+  <div class="alarm" id="feedAlarm">Føder tom/blokeret</div>
+
   <div class="card">
     <h2>Hurtig styring</h2>
     <div class="btns">
@@ -131,6 +135,12 @@ input[type=text],input[type=password]{background:#0b0e13;border:1px solid var(--
         <button type="button" onclick="sendCmd('bowl off')">Sluk skål</button>
       </div>
       <div style="font-size:.74rem;color:var(--mut);margin-top:8px">Firmware klemmer automatisk til 60–120 Hz og maks 90 % amplitude for spolebeskyttelse.</div>
+      <div class="match-meta" id="feedMeta" style="margin-top:8px">Føder-sensor: afventer...</div>
+      <div class="btns" style="margin-top:8px">
+        <button type="button" class="btn-sm" onclick="sendCmd('feed sensor')">Læs føder-sensor</button>
+        <button type="button" class="btn-sm" onclick="sendCmd('feed shake')">Ryst (shake)</button>
+        <button type="button" class="btn-sm" onclick="sendCmd('feed sweep')">Sweep 60–120 Hz</button>
+      </div>
     </div>
 
     <div class="card">
@@ -201,7 +211,8 @@ const CHANNELS = [
 ];
 const STATE_DA = {
   IDLE:"Idle", HOMING:"Homing", FEEDING:"Kører", MEASURING:"Måler",
-  MOVING_XY:"Flytter XY", DROPPING:"Dropper", PAUSED_JAM:"Jam-pause", ERROR:"Fejl"
+  MOVING_XY:"Flytter XY", DROPPING:"Dropper", PAUSED_JAM:"Jam-pause",
+  FEED_STARVED:"Føder tom/blokeret", FEED_BLOCKED:"Blokering M1→M2", ERROR:"Fejl"
 };
 
 let selectedBin = 0;
@@ -348,6 +359,20 @@ async function pollStatus() {
     $("stUnk").textContent = d.unknown;
     $("stState").textContent = STATE_DA[d.state] || d.state;
     $("stState").dataset.state = d.state;
+
+    const alarm = $("feedAlarm");
+    if (d.state === "FEED_STARVED" || d.feed_starved) {
+      alarm.textContent = "Føder tom/blokeret";
+      alarm.classList.add("show");
+    } else if (d.state === "FEED_BLOCKED" || d.feed_blocked) {
+      alarm.textContent = "Blokering M1→M2 — føder ser perler, hjulet ser ingen";
+      alarm.classList.add("show");
+    } else {
+      alarm.classList.remove("show");
+    }
+    $("feedMeta").textContent = "Føder-sensor: " + Number(d.feed_rate||0).toFixed(1) +
+      " perler/s · idle " + (d.feed_idle_ms||0) + " ms · esc " + (d.feed_esc_level||0) +
+      " · raw " + (d.feed_raw||0) + " · baseline " + (d.feed_baseline||0);
 
     ledOn = !!d.led_on;
     $("btnLed").textContent = ledOn ? "LED: TIL" : "LED: FRA";
