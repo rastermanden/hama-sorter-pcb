@@ -25,7 +25,7 @@ Komplet trin-for-trin værkstedsvejledning til hele den 3-modulede **Hama Midi (
 
 ### A. PCB'er & PCBA (JLCPCB Economic PCBA — manuel upload)
 Upload fab-filerne direkte til JLCPCB (**2-lags, 1,6 mm FR-4, 1 oz kobber, Single-Sided Top SMT Assembly**):
-- **Main Controller (`108,0 × 70,0 mm`, 62 SMT + 12 THT):** `main-controller/gerbers.zip`, `main-controller/bom.csv`, `main-controller/cpl.csv`
+- **Main Controller v2 (`108,0 × 70,0 mm`, 69 SMT + 13 THT):** `main-controller/fab/gerbers.zip`, `main-controller/fab/bom.csv`, `main-controller/fab/cpl.csv`. V2 tilføjer `J10` (feed-exit sensor), `TLV62569` 3,3 V-buck og `LM66200` USB/buck-OR. Firmware/CAD til sensoren ligger i separat PR.
 - **Sensor Board (`36,0 × 26,0 mm`, 15 SMT + 1 THT):** `sensor-board/gerbers.zip`, `sensor-board/bom.csv`, `sensor-board/cpl.csv`
 - *(THT-sokler, stiftlister, JST-XH og 5,08 mm skrueterminaler er bevidst udeladt af SMT BOM/CPL til hurtig håndlodning.)*
 
@@ -40,6 +40,7 @@ Upload fab-filerne direkte til JLCPCB (**2-lags, 1,6 mm FR-4, 1 oz kobber, Singl
 | 3 | **4-pin 2,54 mm han-header / JST-XH** | `J3` (X), `J4` (Y), `J5` (FEED) steppermotorer |
 | 3 | **3-pin 2,54 mm han-header / JST-XH** | `J6` (`X_END`), `J7` (`Y_END`), `J8` (`WHEEL_HOME`) |
 | 2 | **7-pin JST-XH (2,50 mm) lodret sokkel** | `J9` på Main Controller + `J1` på Sensor Board + 1× 7-leder 30–40 cm kabel |
+| 1 | **4-pin JST-XH (2,50 mm) lodret sokkel** | `J10` feed-exit sensor: pin 1 `+3V3`, pin 2 `GND`, pin 3 `FEED_IR_EN`, pin 4 `FEED_GATE` |
 | 3 | **NEMA 17 steppermotor (1,8°, 1,5 A)** | 2× standard 40 mm (Modul 2 perlehjul + Modul 3 X) + 1× 34 mm pancake (Modul 3 Y) |
 | 1 | **24 V DC pot-elektromagnet** | Ø40 × 20 mm (via medfølgende adapterring) **eller** Ø50 × 22 mm (direkte i brønd), 15–30 W |
 | 3 | **Mekanisk mikroswitch (endstop)** | Standard 3-pin med **9,5 mm M2.5 hulafstand** (KW11 / SS-5GL type) |
@@ -200,6 +201,7 @@ Alle 19 STL-filer er verificeret 100 % watertight (`0` degenererede flader) og p
 | **`J7`** | `Y_END` endstop | `+3V3` | `GND` | `Y_END` (sig) | — | — | — | — |
 | **`J8`** | `WHEEL_HOME` endstop | `+3V3` | `GND` | `WHEEL_HOME` | — | — | — | — |
 | **`J9`** | Sensor-bus (7-pin JST-XH) | **`+5V`** | **`+3V3`** | **`GND`** | **`I2C_SDA`** | **`I2C_SCL`** | **`LED_EN`** | **`BEAD_GATE`** |
+| **`J10`** | Feed-exit sensor (4-pin JST-XH) | **`+3V3`** | **`GND`** | **`FEED_IR_EN`** | **`FEED_GATE`** | — | — | — |
 
 > **Sensor Board (`J1`):** Pin 1–7 på `sensor-board/ J1` matcher **1:1** med `main-controller/ J9`! Brug et lige-igennem 7-pin JST-XH kabel (dobbelttjek at pin 1 `+5V` rammer pin 1 `+5V` i begge ender!).
 
@@ -215,8 +217,8 @@ Alle 3 drivere deler én enkelttråds UART-bus på ESP32-S3 via hardware-kodet `
 ## 7. Trin 6 — Første opstart, Smoke-test & Kalibrering
 
 ### 1. Smoke-test (UDEN StepSticks, motorer og spole)
-1. Lad `U4`, `U5`, `U6` være **tomme** og `J2`–`J9` frakoblet.
-2. Tilslut **kun USB-C** til PC: Kontrollér at grøn 3,3 V power-LED lyser, og at ESP32-S3 dukker op som USB-seriel port.
+1. Lad `U4`, `U5`, `U6` være **tomme** og `J2`–`J10` frakoblet.
+2. Tilslut **kun USB-C** til PC: Kontrollér at 3,3 V power-LED lyser, og at ESP32-S3 dukker op som USB-seriel port. På v2 må USB alene **ikke** løfte `+24V` på `J1`/`J2` (mål med multimeter: `+24V` skal være ~0 V).
 3. Frakobl USB-C, tilslut **24 V på `J1`** (tjek polaritet!), og mål med multimeter:
    - **`+5V` rail:** skal ligge mellem `4,85 V` og `5,15 V` (forventet `~4,98 V`).
    - **`+3V3` rail:** skal ligge mellem `3,25 V` og `3,35 V` (forventet `~3,30 V`).
