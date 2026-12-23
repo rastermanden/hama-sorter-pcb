@@ -101,6 +101,19 @@ M1_CHUTE_Z_END = 104.0                    # ~9.6 deg downward gravity slope (smo
 M1_CHUTE_INNER_W = 6.0
 M1_CHUTE_WALL = 2.5
 
+# M1 exit-chute IR light barrier (IR333-A + PT334-6C, 5 mm THT)
+# Sensor sits on the straight ~9.6 deg gravity section between knee and chute end.
+M1_SENSOR_X = 60.0                        # between M1_CHUTE_X_KNEE 26 and M1_CHUTE_X_END 122.5
+M1_SENSOR_Z_OFF = 2.5                     # above chute floor = Hama Midi bead centre
+M1_SENSOR_APERTURE = 1.5                  # optical aperture through each inner wall (flush, no protrusion)
+M1_SENSOR_LED_D = 5.0                     # 5 mm THT housing
+M1_SENSOR_POCKET_D = 5.1                  # 0.1 mm slip fit for the 5 mm housings
+M1_SENSOR_POCKET_DEPTH = 6.0              # pocket depth from outer boss face
+M1_SENSOR_BOSS_D = 10.0                   # outer boss so 6 mm pocket leaves a flush inner wall
+M1_SENSOR_INNER_WALL = 1.2                # remaining wall between pocket floor and bead path
+M1_SENSOR_WIRE_W = 3.2                    # underside wire channel width
+M1_SENSOR_WIRE_D = 1.8                    # underside wire channel depth
+
 # Vibration isolation air gap between M1 chute and M2 inlet funnel
 M1_M2_ISO_GAP = 1.50
 

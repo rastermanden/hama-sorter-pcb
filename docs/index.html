@@ -443,7 +443,7 @@
     <div class="wrap nav">
       <div class="brand">
         <span>Hama Midi Farvesorterer</span>
-        <span class="badge">ESP32-S3 v1.1.0 · Wi-Fi</span>
+        <span class="badge">ESP32-S3 v1.2.0 · Wi-Fi</span>
       </div>
       <nav class="nav-links">
         <a href="#flash">Web Flasher</a>
@@ -471,7 +471,7 @@
         <div class="flash-card">
           <h2>1-klik Browser Flasher (USB-C)</h2>
           <p style="margin:0;color:var(--muted);font-size:0.9rem;">
-            Flash <code>firmware v1.1.0</code> (inkl. indbygget Wi-Fi Live Farve-Dashboard) direkte til
+            Flash <code>firmware v1.2.0</code> (inkl. indbygget Wi-Fi Live Farve-Dashboard og M1-føder-sensor) direkte til
             <code>main-controller</code> fra <strong>Chrome</strong> eller <strong>Edge</strong> — ingen installation nødvendig.
           </p>
           <div class="flash-actions">
@@ -514,7 +514,7 @@
         <div>
           <h3>Trådløs Wi-Fi Styring direkte fra telefonen (indbygget på ESP32-S3)</h3>
           <p>
-            Når firmware <code>v1.1.0</code> kører på kortet, hoster din <code>ESP32-S3</code> dette
+            Når firmware <code>v1.2.0</code> kører på kortet, hoster din <code>ESP32-S3</code> dette
             <strong>Live Farve-Dashboard</strong> direkte fra flash — uden USB-kabel og uden internet.
             Forbind til AP'et <code>HamaSorter</code>, eller gem dit hjemme-Wi-Fi under <em>Wi-Fi opsætning</em> (eller via <code>wifi &lt;ssid&gt; &lt;pass&gt;</code>) for at åbne <code>http://hamasorter.local</code>.
           </p>
@@ -696,6 +696,7 @@
           <tr><td><code>wheel step</code> / <code>wheel unjam</code></td><td>Rykker perlehjulet 1 lomme (30°) med StallGuard4-overvågning, eller kører 15° bak-puls.</td></tr>
           <tr><td><code>led on</code> / <code>led off</code> / <code>read</code></td><td>Styrer Cree 5000K LED'er og udlæser rå + normaliseret 8-kanals <code>AS7341</code>-spektrum + <code>ITR8307</code>-status.</td></tr>
           <tr><td><code>cal &lt;0..35&gt; &lt;navn&gt;</code></td><td>Måler 5 prøver af perlen i lommen og gemmer farveprofilen i NVS (se gemte med <code>cal list</code>).</td></tr>
+          <tr><td><code>feed sensor</code> / <code>feed shake</code> / <code>feed sweep</code></td><td>Viser M1-udløbets IR-lysbarriere (raw/baseline/rate), kører 300 ms shake-burst, eller sweeper 60–120 Hz og gemmer bedste perle-rate.</td></tr>
           <tr><td><code>start</code> / <code>stop</code> / <code>status</code></td><td>Starter/pauser automatisk sortering og viser live-tællere pr. bakke + auto-unjam statistik.</td></tr>
         </tbody>
       </table>

@@ -42,6 +42,25 @@ void BowlSpwm::setParams(float freqHz, float ampPct) {
     phaseInc_ = static_cast<uint32_t>(inc);
 }
 
+void BowlSpwm::setFreq(float freqHz) {
+    // Live DDS update only — timer stays running, phase is continuous.
+    setParams(freqHz, shaking_ ? savedShakeAmpPct_ : targetAmpPct_);
+    if (shaking_) {
+        savedShakeFreqHz_ = freqHz_;
+    }
+}
+
+void BowlSpwm::shakeBurst(uint32_t ms) {
+    if (ms == 0) ms = Config::FEED_SHAKE_MS;
+    if (!shaking_) {
+        savedShakeFreqHz_ = freqHz_;
+        savedShakeAmpPct_ = targetAmpPct_;
+    }
+    shaking_ = true;
+    shakeUntilMs_ = millis() + ms;
+    if (!running_) start();
+}
+
 void BowlSpwm::start() {
     if (running_) return;
     phase_ = 0;
@@ -54,6 +73,7 @@ void BowlSpwm::start() {
 
 void BowlSpwm::stop() {
     running_ = false;
+    shaking_ = false;
     if (timer_) {
         esp_timer_stop(timer_);
     }
@@ -78,7 +98,16 @@ void BowlSpwm::onTick() {
         return;
     }
 
-    float goalFrac = (targetAmpPct_ / 100.0f) * (throttled_ ? Config::SPWM_THROTTLE_RATIO : 1.0f);
+    if (shaking_ && static_cast<int32_t>(millis() - shakeUntilMs_) >= 0) {
+        shaking_ = false;
+        freqHz_ = savedShakeFreqHz_;
+        targetAmpPct_ = savedShakeAmpPct_;
+        double inc = (static_cast<double>(freqHz_) * 4294967296.0) / static_cast<double>(TICK_HZ);
+        phaseInc_ = static_cast<uint32_t>(inc);
+    }
+
+    float ampPct = shaking_ ? Config::SPWM_SHAKE_AMP_PCT : targetAmpPct_;
+    float goalFrac = (ampPct / 100.0f) * ((throttled_ && !shaking_) ? Config::SPWM_THROTTLE_RATIO : 1.0f);
     // Soft-start & smooth throttle ramp (~400 ms full scale)
     constexpr float RAMP_STEP = 1.0f / (static_cast<float>(TICK_HZ) * (Config::SPWM_SOFTSTART_MS / 1000.0f));
     float cur = currentAmpFrac_;
