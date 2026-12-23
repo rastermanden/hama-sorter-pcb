@@ -169,18 +169,25 @@ struct HBridgeDuty {
 };
 
 // Map signed LUT sample [-1000..+1000] and amplitude [0..1.0] to DRV8870 IN1/IN2 PWM duties.
+// Slow-decay / brake mode (not coast/fast decay):
+//   positive half: IN1 = 1, IN2 PWM with duty (1-d)  — IN2 low = drive, high = brake
+//   negative half: IN2 = 1, IN1 PWM with duty (1-d)
+//   zero amplitude / zero sample: both high = brake
+// Fast decay (IN1=IN2=0 in off-time) gave ~34 % lower RMS current, extra diode heat,
+// and pumped energy back onto +24 V toward SMBJ28A.
 inline HBridgeDuty mapBipolarDuty(int16_t lutSample, float ampFrac, uint16_t maxDuty) {
     if (ampFrac <= 0.0f || lutSample == 0) {
-        return {0, 0};
+        return {maxDuty, maxDuty};
     }
     if (ampFrac > 1.0f) ampFrac = 1.0f;
     float mag = (fabsf(static_cast<float>(lutSample)) / static_cast<float>(SpwmLut::SCALE)) * ampFrac;
     uint16_t duty = static_cast<uint16_t>(lroundf(mag * static_cast<float>(maxDuty)));
     if (duty > maxDuty) duty = maxDuty;
+    uint16_t brakeDuty = static_cast<uint16_t>(maxDuty - duty); // PWM (1-d)
     if (lutSample > 0) {
-        return {duty, 0};
+        return {maxDuty, brakeDuty};
     }
-    return {0, duty};
+    return {brakeDuty, maxDuty};
 }
 
 // ----------------------------------------------------------------------------

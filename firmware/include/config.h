@@ -3,7 +3,7 @@
 
 namespace Config {
 
-constexpr const char* FW_VERSION = "1.1.0";
+constexpr const char* FW_VERSION = "1.2.0";
 
 // --- Module 3: 6x6 = 36-Bin XY Stage Kinematics (cad/params_m3.py) ---
 constexpr uint8_t BIN_COLS          = 6;
@@ -51,6 +51,29 @@ constexpr float    SPWM_MAX_AMP_PCT     = 90.0f;
 constexpr float    SPWM_DEFAULT_AMP_PCT = 45.0f;
 constexpr float    SPWM_THROTTLE_RATIO  = 0.35f;           // Reduce amplitude when chute has a bead waiting
 constexpr uint32_t SPWM_SOFTSTART_MS    = 400;
+constexpr float    SPWM_SHAKE_AMP_PCT   = 100.0f;          // Full-amplitude shake burst (bypasses 90 % cap)
+
+// --- M1 exit-chute feed sensor (IR333-A + PT334-6C light barrier) ---
+constexpr uint32_t FEED_MIN_BREAK_MS        = 3;           // Shorter glitches are ignored
+constexpr uint32_t FEED_STARVE_TIMEOUT_MS   = 4000;        // No bead at M1 exit -> escalate
+constexpr float    FEED_AMP_STEP_PCT        = 10.0f;       // Amplitude increment per escalation
+constexpr float    FEED_AMP_CAP_PCT         = 85.0f;       // Escalation amplitude ceiling
+constexpr float    FEED_SWEEP_MIN_HZ        = 60.0f;
+constexpr float    FEED_SWEEP_MAX_HZ        = 120.0f;
+constexpr float    FEED_SWEEP_STEP_HZ       = 5.0f;
+constexpr uint32_t FEED_SWEEP_DWELL_MS      = 350;         // Measure bead rate at each sweep step
+constexpr uint32_t FEED_POST_AMP_WAIT_MS    = 1500;        // Observe after amplitude bump before sweep
+constexpr uint32_t FEED_SHAKE_MS            = 300;         // Shake burst duration
+constexpr uint8_t  FEED_ESC_ROUNDS_MAX      = 2;           // Alarm after 2 full escalation rounds
+constexpr float    FEED_RATE_HIGH_HZ        = 8.0f;        // Beads/s above this -> throttle feeder
+constexpr uint32_t FEED_M2_BLOCK_MS         = 4000;        // Feed sees beads, wheel gate sees none
+constexpr uint32_t FEED_SAMPLE_PERIOD_MS    = 1;
+constexpr int32_t  FEED_ENTER_ABS           = 18;          // Min ADC-count attenuation to enter break
+constexpr int32_t  FEED_EXIT_ABS            = 10;          // Hysteresis release threshold
+constexpr float    FEED_ENTER_FRAC          = 0.045f;      // Transparent beads: small attenuation
+constexpr float    FEED_EXIT_FRAC           = 0.022f;
+constexpr float    FEED_BASELINE_ALPHA      = 0.0025f;     // Slow baseline tracker (dust / LED drift)
+constexpr uint16_t FEED_BASELINE_WARMUP     = 40;          // Samples before detection is armed
 
 // --- Sensor Board: AS7341 + Cree 5000K LEDs + ITR8307 ---
 constexpr uint8_t  AS7341_I2C_ADDR         = 0x39;

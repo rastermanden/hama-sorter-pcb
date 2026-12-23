@@ -22,8 +22,8 @@ private:
 };
 } // namespace
 
-Cli::Cli(BowlSpwm& bowl, MotionXY& motion, ColorSensor& sensor, SorterFsm& fsm)
-    : bowl_(bowl), motion_(motion), sensor_(sensor), fsm_(fsm) {}
+Cli::Cli(BowlSpwm& bowl, MotionXY& motion, ColorSensor& sensor, FeedSensor& feed, SorterFsm& fsm)
+    : bowl_(bowl), motion_(motion), sensor_(sensor), feed_(feed), fsm_(fsm) {}
 
 void Cli::begin() {
     Serial.println();
@@ -72,6 +72,9 @@ void Cli::printHelp(Print& out) {
     out.println("  read                     Read AS7341 raw + normalized spectrum & ITR8307");
     out.println("  cal <0..35> <name>       Measure 5 samples and save color profile to NVS");
     out.println("  cal list | cal clear     List or erase saved NVS color profiles");
+    out.println("  feed sensor              Show M1 exit IR barrier raw/baseline/rate");
+    out.println("  feed shake               300 ms full-amplitude bowl shake burst");
+    out.println("  feed sweep               Sweep 60-120 Hz and keep best bead-rate freq");
     out.println("  start | stop             Start or pause automatic sorting");
     out.println("  diag                     Hardware smoke-test (I2C, AS7341, 3x TMC2209, endstops)");
     out.println("  wifi status              Show active Wi-Fi mode, SSID, IP & mDNS");
@@ -97,6 +100,11 @@ void Cli::runDiag(Print& out) {
                motion_.isXEndTriggered() ? "TRIGGERED" : "open",
                motion_.isYEndTriggered() ? "TRIGGERED" : "open",
                motion_.isWheelHomeTriggered() ? "TRIGGERED" : "open");
+    feed_.poll();
+    out.printf("  Feed IR: raw=%ld baseline=%ld rate=%.1f/s idle=%lu ms blocked=%s\n",
+               static_cast<long>(feed_.raw()), static_cast<long>(feed_.baseline()),
+               feed_.beadRateHz(), static_cast<unsigned long>(feed_.idleMs()),
+               feed_.isBlocked() ? "YES" : "no");
     if (web_) web_->printWifiStatus(out);
 }
 
@@ -221,6 +229,50 @@ void Cli::handleLine(char* line, Print& out) {
             } else {
                 out.println("Calibration failed (check AS7341 with 'diag').");
             }
+        }
+    } else if (strcmp(cmd, "feed") == 0) {
+        char* sub = strtok(nullptr, " \t");
+        if (!sub) { out.println("Usage: feed sensor | feed shake | feed sweep"); return; }
+        if (strcmp(sub, "sensor") == 0) {
+            feed_.poll();
+            out.printf("Feed sensor: raw=%ld baseline=%ld rate=%.2f/s idle=%lu ms beads=%lu blocked=%s esc=%u state=%s\n",
+                       static_cast<long>(feed_.raw()),
+                       static_cast<long>(feed_.baseline()),
+                       feed_.beadRateHz(),
+                       static_cast<unsigned long>(feed_.idleMs()),
+                       static_cast<unsigned long>(feed_.beadCount()),
+                       feed_.isBlocked() ? "YES" : "no",
+                       fsm_.getFeedEscLevel(),
+                       fsm_.getStateName());
+        } else if (strcmp(sub, "shake") == 0) {
+            bowl_.shakeBurst(Config::FEED_SHAKE_MS);
+            out.println("Feed shake burst 300 ms @ 100% (gemte Hz/amp gendannes bagefter)");
+        } else if (strcmp(sub, "sweep") == 0) {
+            float bestHz = bowl_.getFreqHz();
+            float bestRate = -1.0f;
+            bool wasRunning = bowl_.isRunning();
+            if (!wasRunning) bowl_.start();
+            for (float hz = Config::FEED_SWEEP_MIN_HZ; hz <= Config::FEED_SWEEP_MAX_HZ + 0.01f; hz += Config::FEED_SWEEP_STEP_HZ) {
+                bowl_.setFreq(hz);
+                uint32_t t0 = millis();
+                uint32_t beads0 = feed_.beadCount();
+                while (millis() - t0 < Config::FEED_SWEEP_DWELL_MS) {
+                    feed_.poll();
+                    delay(1);
+                }
+                float rate = static_cast<float>(feed_.beadCount() - beads0) * 1000.0f /
+                             static_cast<float>(Config::FEED_SWEEP_DWELL_MS);
+                out.printf("  sweep %.0f Hz -> %.2f beads/s\n", hz, rate);
+                if (rate > bestRate) {
+                    bestRate = rate;
+                    bestHz = hz;
+                }
+            }
+            bowl_.setFreq(bestHz);
+            if (!wasRunning) bowl_.stop();
+            out.printf("Best feed frequency: %.1f Hz (%.2f beads/s)\n", bestHz, bestRate < 0 ? 0.0f : bestRate);
+        } else {
+            out.println("Usage: feed sensor | feed shake | feed sweep");
         }
     } else if (strcmp(cmd, "start") == 0) {
         fsm_.start();
