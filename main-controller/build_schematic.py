@@ -75,7 +75,8 @@ LIB_SPECS = [
     (SYS_SYM / "RF_Module.kicad_sym", "RF_Module", "ESP32-S3-WROOM-1"),
     (SYS_SYM / "Connector.kicad_sym", "Connector", "USB_C_Receptacle_USB2.0_16P"),
     (SYS_SYM / "Power_Protection.kicad_sym", "Power_Protection", "USBLC6-2SC6"),
-    (SYS_SYM / "Regulator_Linear.kicad_sym", "Regulator_Linear", "AMS1117-3.3"),
+    (SYS_SYM / "Regulator_Switching.kicad_sym", "Regulator_Switching", "TLV62569DBV"),
+    (ROOT / "hama_main_controller.kicad_sym", "hama_main", "LM66200DRLR"),
     (SYS_SYM / "Device.kicad_sym", "Device", "R"),
     (SYS_SYM / "Device.kicad_sym", "Device", "C"),
     (SYS_SYM / "Device.kicad_sym", "Device", "C_Polarized"),
@@ -203,10 +204,14 @@ def connect_pin(sym_handle, pin_num, target, stub=3.81):
         add_label(target, ex, ey, rot=lrot)
 
 # Power flags on externally supplied / passive-output rails
-for i, net in enumerate(["GND", "+24V", "+5V", "VBUS"]):
+for i, net in enumerate(["GND", "+24V", "+3V3", "VBUS"]):
     px, py = 20.32, 20.32 + i * 10.16
     add_pwr(net, px, py)
     add_pwr_flag(px, py)
+# BUCK_5V is a generated rail without a dedicated power symbol; flag it via label.
+add_pwr_flag(20.32, 71.12)
+add_wire(20.32, 71.12, 27.94, 71.12)
+add_label("BUCK_5V", 27.94, 71.12, rot=0)
 
 # === 1. 24V Input + Reverse-Polarity P-MOSFET (AOD4185) + TVS (SMBJ28A) ===
 j1 = add_sym("Connector_Generic:Conn_01x02", "J1", "24V_IN",
@@ -264,10 +269,10 @@ connect_pin(d_buck, "2", "GND", stub=2.54)
 
 l1 = add_sym("Device:L", "L1", "15uH_4A", "Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm", 198.12, 33.02, rot=90, lcsc="C305194")
 connect_pin(l1, "1", "BUCK_PH", stub=3.81)
-connect_pin(l1, "2", "+5V", stub=3.81)
+connect_pin(l1, "2", "BUCK_5V", stub=3.81)
 
 r_fb1 = add_sym("Device:R", "R2", "30.9k", "Resistor_SMD:R_0603_1608Metric", 215.9, 30.48, lcsc="C23022")
-connect_pin(r_fb1, "1", "+5V", stub=2.54)
+connect_pin(r_fb1, "1", "BUCK_5V", stub=2.54)
 connect_pin(r_fb1, "2", "BUCK_FB", stub=2.54)
 
 r_fb2 = add_sym("Device:R", "R3", "10k", "Resistor_SMD:R_0603_1608Metric", 215.9, 48.26, lcsc="C25804")
@@ -275,44 +280,59 @@ connect_pin(r_fb2, "1", "BUCK_FB", stub=2.54)
 connect_pin(r_fb2, "2", "GND", stub=2.54)
 
 c_out1 = add_sym("Device:C_Polarized", "C5", "100uF_35V", "Capacitor_SMD:CP_Elec_6.3x7.7", 231.14, 33.02, lcsc="C970686")
-connect_pin(c_out1, "1", "+5V", stub=2.54)
+connect_pin(c_out1, "1", "BUCK_5V", stub=2.54)
 connect_pin(c_out1, "2", "GND", stub=2.54)
 
 c_out2 = add_sym("Device:C", "C6", "22uF", "Capacitor_SMD:C_0805_2012Metric", 243.84, 33.02, lcsc="C45783")
-connect_pin(c_out2, "1", "+5V", stub=2.54)
+connect_pin(c_out2, "1", "BUCK_5V", stub=2.54)
 connect_pin(c_out2, "2", "GND", stub=2.54)
 
-# === 3. 5V -> 3.3V LDO (AMS1117-3.3, Basic C6186) + Power LEDs ===
-u7 = add_sym("Regulator_Linear:AMS1117-3.3", "U7", "AMS1117-3.3",
-             "Package_TO_SOT_SMD:SOT-223-3_TabPin2", 279.4, 33.02, lcsc="C6186")
-connect_pin(u7, "3", "+5V", stub=3.81)
-connect_pin(u7, "1", "GND", stub=3.81)
-connect_pin(u7, "2", "+3V3", stub=3.81)
+# === 3. 5V -> 3.3V synchronous buck (TLV62569DBVR C141836) + Power LEDs ===
+# Datasheet VFB = 0.6 V; VOUT = 0.6 * (1 + 100k/22k) = 3.327 V. L=2.2 uH, CIN=10 uF, COUT=22 uF.
+u7 = add_sym("Regulator_Switching:TLV62569DBV", "U7", "TLV62569DBVR",
+             "Package_TO_SOT_SMD:SOT-23-5", 279.4, 33.02, lcsc="C141836")
+connect_pin(u7, "1", "+5V", stub=3.81)   # EN tied to VIN
+connect_pin(u7, "2", "GND", stub=3.81)
+connect_pin(u7, "3", "BUCK3V3_SW", stub=3.81)
+connect_pin(u7, "4", "+5V", stub=3.81)
+connect_pin(u7, "5", "BUCK3V3_FB", stub=3.81)
 
 c_ldo1 = add_sym("Device:C", "C7", "10uF", "Capacitor_SMD:C_0805_2012Metric", 261.62, 55.88, lcsc="C15850")
 connect_pin(c_ldo1, "1", "+5V", stub=2.54)
 connect_pin(c_ldo1, "2", "GND", stub=2.54)
 
-c_ldo2 = add_sym("Device:C", "C8", "22uF", "Capacitor_SMD:C_0805_2012Metric", 297.18, 55.88, lcsc="C45783")
+l2 = add_sym("Device:L", "L2", "2.2uH", "Inductor_SMD:L_Changjiang_FNR4020S", 304.8, 33.02, rot=0, lcsc="C167825")
+connect_pin(l2, "1", "BUCK3V3_SW", stub=3.81)
+connect_pin(l2, "2", "+3V3", stub=3.81)
+
+c_ldo2 = add_sym("Device:C", "C8", "22uF", "Capacitor_SMD:C_0805_2012Metric", 320.04, 55.88, lcsc="C45783")
 connect_pin(c_ldo2, "1", "+3V3", stub=2.54)
 connect_pin(c_ldo2, "2", "GND", stub=2.54)
 
+r_fb3v3_top = add_sym("Device:R", "R22", "100k", "Resistor_SMD:R_0603_1608Metric", 327.66, 25.4, lcsc="C25803")
+connect_pin(r_fb3v3_top, "1", "+3V3", stub=2.54)
+connect_pin(r_fb3v3_top, "2", "BUCK3V3_FB", stub=2.54)
+
+r_fb3v3_bot = add_sym("Device:R", "R23", "22k", "Resistor_SMD:R_0603_1608Metric", 327.66, 43.18, lcsc="C31850")
+connect_pin(r_fb3v3_bot, "1", "BUCK3V3_FB", stub=2.54)
+connect_pin(r_fb3v3_bot, "2", "GND", stub=2.54)
+
 # Power indicator LEDs (5V Green, 3.3V Red)
-r_5v = add_sym("Device:R", "R4", "1k", "Resistor_SMD:R_0603_1608Metric", 317.5, 25.4, lcsc="C21190")
+r_5v = add_sym("Device:R", "R4", "1k", "Resistor_SMD:R_0603_1608Metric", 347.98, 25.4, lcsc="C21190")
 connect_pin(r_5v, "1", "+5V", stub=2.54)
 connect_pin(r_5v, "2", "LED_5V_A", stub=2.54)
-d_5v = add_sym("Device:LED", "D4", "WHITE_5V", "LED_SMD:LED_0603_1608Metric", 317.5, 43.18, rot=270, lcsc="C2290")
+d_5v = add_sym("Device:LED", "D4", "WHITE_5V", "LED_SMD:LED_0603_1608Metric", 347.98, 43.18, rot=270, lcsc="C2290")
 connect_pin(d_5v, "2", "LED_5V_A", stub=2.54)
 connect_pin(d_5v, "1", "GND", stub=2.54)
 
-r_3v3 = add_sym("Device:R", "R5", "1k", "Resistor_SMD:R_0603_1608Metric", 332.74, 25.4, lcsc="C21190")
+r_3v3 = add_sym("Device:R", "R5", "1k", "Resistor_SMD:R_0603_1608Metric", 363.22, 25.4, lcsc="C21190")
 connect_pin(r_3v3, "1", "+3V3", stub=2.54)
 connect_pin(r_3v3, "2", "LED_3V3_A", stub=2.54)
-d_3v3 = add_sym("Device:LED", "D5", "RED_3V3", "LED_SMD:LED_0603_1608Metric", 332.74, 43.18, rot=270, lcsc="C2286")
+d_3v3 = add_sym("Device:LED", "D5", "RED_3V3", "LED_SMD:LED_0603_1608Metric", 363.22, 43.18, rot=270, lcsc="C2286")
 connect_pin(d_3v3, "2", "LED_3V3_A", stub=2.54)
 connect_pin(d_3v3, "1", "GND", stub=2.54)
 
-# === 4. USB-C Receptacle + CC Resistors + USBLC6 ESD + Schottky OR-ing Diode ===
+# === 4. USB-C Receptacle + CC Resistors + USBLC6 ESD + LM66200 dual ideal diode ===
 j_usb = add_sym("Connector:USB_C_Receptacle_USB2.0_16P", "J_USB", "TYPE-C-31-M-12",
                 "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", 43.18, 106.68, lcsc="C165948")
 for p in ("A1", "A12", "B1", "B12", "S1"): connect_pin(j_usb, p, "GND", stub=3.81)
@@ -343,9 +363,18 @@ connect_pin(u2, "4", "USB_DM", stub=3.81)
 connect_pin(u2, "2", "GND", stub=3.81)
 connect_pin(u2, "5", "VBUS", stub=3.81)
 
-d_usb = add_sym("Device:D_Schottky", "D6", "SS34", "Diode_SMD:D_SMA", 81.28, 142.24, lcsc="C8678")
-connect_pin(d_usb, "2", "VBUS", stub=3.81)
-connect_pin(d_usb, "1", "+5V", stub=3.81)
+# D6 is now the LM66200 dual ideal diode (VIN1=VBUS, VIN2=BUCK_5V, VOUT=+5V).
+# Reverse-current blocking keeps USB-only operation from backfeeding +24V through TPS5430.
+u_or = add_sym("hama_main:LM66200DRLR", "D6", "LM66200DRLR",
+               "Package_TO_SOT_SMD:SOT-583-8", 81.28, 142.24, lcsc="C3235556")
+connect_pin(u_or, "3", "VBUS", stub=3.81)
+connect_pin(u_or, "6", "BUCK_5V", stub=3.81)
+connect_pin(u_or, "2", "+5V", stub=3.81)
+connect_pin(u_or, "7", "+5V", stub=3.81)
+connect_pin(u_or, "1", "GND", stub=3.81)
+connect_pin(u_or, "5", "GND", stub=3.81)
+connect_pin(u_or, "4", "GND", stub=3.81)  # ~ON active-low: tied low = always enabled
+connect_pin(u_or, "8", "NC")
 
 # === 5. ESP32-S3-WROOM-1-N16R8 (C2913202) + BOOT/EN + Decoupling ===
 u1 = add_sym("RF_Module:ESP32-S3-WROOM-1", "U1", "ESP32-S3-WROOM-1-N16R8",
@@ -363,7 +392,8 @@ esp_pins = {
     "27": "ESP_BOOT",
     "28": "NC", "29": "NC", "30": "NC",  # IO35-37 Octal PSRAM!
     "31": "TMC_UART_TX", "32": "TMC_UART_RX",
-    "33": "COIL_IN2", "34": "NC", "35": "NC", "36": "NC", "37": "NC", "38": "NC", "39": "NC",
+    "33": "COIL_IN2", "34": "NC", "35": "NC", "36": "NC", "37": "NC",
+    "38": "FEED_IR_DRV", "39": "FEED_GATE",
     "40": "GND", "41": "GND",
 }
 for pnum, net in esp_pins.items():
@@ -461,14 +491,18 @@ connect_pin(u8, "7", "COIL_ISEN", stub=3.81)
 connect_pin(u8, "8", "COIL_OUT2", stub=3.81)
 connect_pin(u8, "9", "GND", stub=2.54)
 
-c_hbulk = add_sym("Device:C_Polarized", "C25", "100uF_35V",
-                  "Capacitor_SMD:CP_Elec_6.3x7.7", 35.56, 241.3, lcsc="C970686")
+c_hbulk = add_sym("Device:C_Polarized", "C25", "220uF_50V",
+                  "Capacitor_SMD:CP_Elec_10x10.5", 35.56, 241.3, lcsc="C525842")
 connect_pin(c_hbulk, "1", "+24V", stub=2.54)
 connect_pin(c_hbulk, "2", "GND", stub=2.54)
 
 c_hdec = add_sym("Device:C", "C21", "100nF", "Capacitor_SMD:C_0603_1608Metric", 50.8, 241.3, lcsc="C14663")
 connect_pin(c_hdec, "1", "+24V", stub=2.54)
 connect_pin(c_hdec, "2", "GND", stub=2.54)
+
+c_hvm = add_sym("Device:C", "C26", "10uF_50V", "Capacitor_SMD:C_1206_3216Metric", 43.18, 241.3, lcsc="C13585")
+connect_pin(c_hvm, "1", "+24V", stub=2.54)
+connect_pin(c_hvm, "2", "GND", stub=2.54)
 
 r_in1pd = add_sym("Device:R", "R11", "10k", "Resistor_SMD:R_0603_1608Metric", 60.96, 266.7, lcsc="C25804")
 connect_pin(r_in1pd, "1", "COIL_IN1", stub=2.54)
@@ -531,7 +565,27 @@ r_scl = add_sym("Device:R", "R19", "4.7k", "Resistor_SMD:R_0603_1608Metric", 386
 connect_pin(r_scl, "1", "+3V3", stub=2.54)
 connect_pin(r_scl, "2", "I2C_SCL", stub=2.54)
 
-# === 10. 4x M3 Mounting Holes ===
+# === 10. Feed-exit bead sensor (J10) : IO2=FEED_IR_EN, IO1=FEED_GATE ===
+j10 = add_sym("Connector_Generic:Conn_01x04", "J10", "FEED_SENSOR",
+              "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", 345.44, 198.12, lcsc="THT")
+connect_pin(j10, "1", "+3V3", stub=3.81)
+connect_pin(j10, "2", "GND", stub=3.81)
+connect_pin(j10, "3", "FEED_IR_EN", stub=3.81)
+connect_pin(j10, "4", "FEED_GATE", stub=3.81)
+
+r_ir = add_sym("Device:R", "R20", "100R", "Resistor_SMD:R_0603_1608Metric", 373.38, 185.42, lcsc="C22775")
+connect_pin(r_ir, "1", "FEED_IR_DRV", stub=2.54)
+connect_pin(r_ir, "2", "FEED_IR_EN", stub=2.54)
+
+r_gate = add_sym("Device:R", "R21", "10k", "Resistor_SMD:R_0603_1608Metric", 386.08, 185.42, lcsc="C25804")
+connect_pin(r_gate, "1", "+3V3", stub=2.54)
+connect_pin(r_gate, "2", "FEED_GATE", stub=2.54)
+
+c_gate = add_sym("Device:C", "C27", "100nF", "Capacitor_SMD:C_0603_1608Metric", 398.78, 185.42, lcsc="C14663")
+connect_pin(c_gate, "1", "FEED_GATE", stub=2.54)
+connect_pin(c_gate, "2", "GND", stub=2.54)
+
+# === 11. 4x M3 Mounting Holes ===
 for i, hx in enumerate([340.36, 353.06, 365.76, 378.46], start=1):
     add_sym("Mechanical:MountingHole", f"H{i}", "M3", "MountingHole:MountingHole_3.2mm_M3", hx, 266.7)
 
@@ -545,10 +599,10 @@ sch_text = f"""(kicad_sch
   (uuid "{ROOT_UUID}")
   (paper "A3")
   (title_block
-    (title "Hama Bead Sorter v1 - Main Controller Carrier-PCB")
-    (date "2026-12-19")
-    (rev "1.0")
-    (comment 1 "ESP32-S3-WROOM-1-N16R8 + TPS5430 24V->5V + AMS1117-3.3 + 3x TMC2209 + DRV8870 Bipolar H-Bridge")
+    (title "Hama Bead Sorter v2 - Main Controller Carrier-PCB")
+    (date "2026-12-22")
+    (rev "2.0")
+    (comment 1 "ESP32-S3-WROOM-1-N16R8 + TPS5430 24V->5V + TLV62569 5V->3V3 + LM66200 ideal-diode OR + 3x TMC2209 + DRV8870")
   )
   (lib_symbols
 {lib_section}
@@ -561,18 +615,20 @@ sch_text = f"""(kicad_sch
 """
 
 (ROOT / "hama_main_controller.kicad_sch").write_text(sch_text, encoding="utf-8")
-pro_data = {
+# Keep the existing board design-rule project file; rewriting it would drop DRC severities.
+if not (ROOT / "hama_main_controller.kicad_pro").exists():
+    pro_data = {
     "board": {
         "3dviewports": [],
         "design_settings": {
             "defaults": {"board_outline_line_width": 0.1},
             "rules": {
                 "min_clearance": 0.15,
-                "min_track_width": 0.127,
-                "min_via_diameter": 0.45,
-                "min_via_annular_width": 0.125,
-                "min_through_hole_diameter": 0.3,
-                "min_copper_edge_clearance": 0.3
+                "min_track_width": 0.125,
+                "min_via_diameter": 0.5,
+                "min_via_annular_width": 0.1,
+                "min_through_hole_diameter": 0.19,
+                "min_copper_edge_clearance": 0.5
             }
         }
     },
@@ -582,11 +638,13 @@ pro_data = {
             "clearance": 0.15,
             "track_width": 0.18,
             "via_diameter": 0.6,
-            "via_drill": 0.3
+            "via_drill": 0.3,
+            "bus_width": 12,
+            "wire_width": 6
         }]
     },
     "meta": {"filename": "hama_main_controller.kicad_pro", "version": 3},
     "schematic": {"legacy_lib_dir": "", "legacy_lib_list": []},
-}
-(ROOT / "hama_main_controller.kicad_pro").write_text(json.dumps(pro_data, indent=2))
-print("Wrote hama_main_controller.kicad_sch and .kicad_pro OK")
+    }
+    (ROOT / "hama_main_controller.kicad_pro").write_text(json.dumps(pro_data, indent=2))
+print("Wrote hama_main_controller.kicad_sch OK")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JLCPCB Fab Exporter & Gerber-to-CPL Verifier for Hama Sorter v1 Main Controller Carrier-PCB."""
+"""JLCPCB Fab Exporter & Gerber-to-CPL Verifier for Hama Sorter v2 Main Controller Carrier-PCB."""
 import csv, pathlib, re, subprocess, tempfile, zipfile
 from collections import defaultdict
 import pcbnew
@@ -11,7 +11,7 @@ FAB_DIR = ROOT / "fab"
 FAB_DIR.mkdir(exist_ok=True)
 
 # THT sockets, headers, screw terminals (hand-soldered on Carrier-PCB; all SMT is single-sided F.Cu Economic PCBA!)
-EXCLUDE_REFS = {"J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "U4", "U5", "U6"}
+EXCLUDE_REFS = {"J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "U4", "U5", "U6"}
 
 def export_gerbers():
     with tempfile.TemporaryDirectory() as tmp:

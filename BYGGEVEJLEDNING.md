@@ -25,7 +25,7 @@ Komplet trin-for-trin værkstedsvejledning til hele den 3-modulede **Hama Midi (
 
 ### A. PCB'er & PCBA (JLCPCB Economic PCBA — manuel upload)
 Upload fab-filerne direkte til JLCPCB (**2-lags, 1,6 mm FR-4, 1 oz kobber, Single-Sided Top SMT Assembly**):
-- **Main Controller (`108,0 × 70,0 mm`, 62 SMT + 12 THT):** `main-controller/gerbers.zip`, `main-controller/bom.csv`, `main-controller/cpl.csv`
+- **Main Controller v2 (`108,0 × 70,0 mm`, 69 SMT + 13 THT):** `main-controller/fab/gerbers.zip`, `main-controller/fab/bom.csv`, `main-controller/fab/cpl.csv`. V2 har `J10` til M1-føder-sensoren, `TLV62569` 3,3 V-buck og `LM66200` USB/buck-OR. Firmware v1.2.0 og M1-CAD til sensoren er med i denne revision.
 - **Sensor Board (`36,0 × 26,0 mm`, 15 SMT + 1 THT):** `sensor-board/gerbers.zip`, `sensor-board/bom.csv`, `sensor-board/cpl.csv`
 - *(THT-sokler, stiftlister, JST-XH og 5,08 mm skrueterminaler er bevidst udeladt af SMT BOM/CPL til hurtig håndlodning.)*
 
@@ -40,6 +40,7 @@ Upload fab-filerne direkte til JLCPCB (**2-lags, 1,6 mm FR-4, 1 oz kobber, Singl
 | 3 | **4-pin 2,54 mm han-header / JST-XH** | `J3` (X), `J4` (Y), `J5` (FEED) steppermotorer |
 | 3 | **3-pin 2,54 mm han-header / JST-XH** | `J6` (`X_END`), `J7` (`Y_END`), `J8` (`WHEEL_HOME`) |
 | 2 | **7-pin JST-XH (2,50 mm) lodret sokkel** | `J9` på Main Controller + `J1` på Sensor Board + 1× 7-leder 30–40 cm kabel |
+| 1 | **4-pin JST-XH (2,50 mm) lodret sokkel** | `J10` feed-exit sensor: pin 1 `+3V3`, pin 2 `GND`, pin 3 `FEED_IR_EN`, pin 4 `FEED_GATE` |
 | 3 | **NEMA 17 steppermotor (1,8°, 1,5 A)** | 2× standard 40 mm (Modul 2 perlehjul + Modul 3 X) + 1× 34 mm pancake (Modul 3 Y) |
 | 1 | **24 V DC pot-elektromagnet** | Ø40 × 20 mm (via medfølgende adapterring) **eller** Ø50 × 22 mm (direkte i brønd), 15–30 W |
 | 3 | **Mekanisk mikroswitch (endstop)** | Standard 3-pin med **9,5 mm M2.5 hulafstand** (KW11 / SS-5GL type) |
@@ -47,7 +48,7 @@ Upload fab-filerne direkte til JLCPCB (**2-lags, 1,6 mm FR-4, 1 oz kobber, Singl
 | 1 | **USB-C datakabel** | Til flash og seriel log på ESP32-S3 |
 | 1 | **IR333-A IR-LED (940 nm, 5 mm THT)** | LCSC `C264290` — lysgiver i M1-udløbssliskens ene væg |
 | 1 | **PT334-6C fototransistor (5 mm THT)** | LCSC `C264296` — modtager i den modsatte væg |
-| 1 | **4-pin JST-XH kabel 30–40 cm** | `J10` på næste hovedkort-revision: `+3V3`, `GND`, `FEED_IR_EN`, `FEED_GATE` |
+| 1 | **4-pin JST-XH kabel 30–40 cm** | `J10` på hovedkort v2: `+3V3`, `GND`, `FEED_IR_EN`, `FEED_GATE` |
 
 ### C. Mekanisk hardware, stænger, remme & materialer
 
@@ -148,19 +149,19 @@ En IR-lysbarriere sidder på tværs af `m1_exit_chute` ved **`X = 60 mm`** (på 
 
 Print den opdaterede `cad/module1_bowl_feeder/m1_exit_chute.stl` (0,16 mm lag, 3 vægge). De to sensor-bosser vender udad; slisken kan stadig printes med U-sporet opad.
 
-### El & `J10` (kommer på næste hovedkort-revision)
-Denne PR ændrer **kun firmware + CAD**. `main-controller/` (skema/PCB/fab) får `J10` sammen med de øvrige kortændringer senere. Indtil da kan sensoren monteres mekanisk og ledningerne forberedes; firmware v1.2.0 forventer allerede benene:
+### El & `J10` (hovedkort v2)
+`J10` sidder på `main-controller/` v2. 100 Ω serie (`R20`), 10 kΩ pull-up (`R21`) og 100 nF (`C27`) ligger på PCB’en. Firmware v1.2.0 bruger de samme ben:
 
 | `J10` pin | Signal | ESP32-S3 | Forbindelse ved sensoren |
 |---:|---|---|---|
-| 1 | **`+3V3`** | 3,3 V | PT334-6C collector-pull-up (10 kΩ, på næste PCB) |
+| 1 | **`+3V3`** | 3,3 V | PT334-6C collector-forsyning; 10 kΩ pull-up på PCB (`R21`) |
 | 2 | **`GND`** | GND | IR-LED katode + fototransistor emitter |
-| 3 | **`FEED_IR_EN`** | **GPIO2** | IR333-A anode via **100 Ω** |
-| 4 | **`FEED_GATE`** | **GPIO1** (`ADC1_CH0`) | PT334-6C collector; 10 kΩ pull-up + 100 nF (på næste PCB) |
+| 3 | **`FEED_IR_EN`** | **GPIO2** | IR333-A anode via **100 Ω** (`R20` på PCB) |
+| 4 | **`FEED_GATE`** | **GPIO1** (`ADC1_CH0`) | PT334-6C collector; 10 kΩ pull-up + 100 nF på PCB (`R21`/`C27`) |
 
 GPIO1 er ADC1 og virker sammen med Wi-Fi. GPIO2 må ikke belastes ud over LED + 100 Ω.
 
-Når `J10` sidder på kortet: sæt kablet i, flash v1.2.0, kør `feed sensor` og før en perle forbi — `raw` skal falde kortvarigt og `beads` tælle op.
+Sæt kablet i `J10`, flash v1.2.0, kør `feed sensor` og før en perle forbi — `raw` skal falde kortvarigt og `beads` tælle op.
 
 ---
 
@@ -234,7 +235,7 @@ Når `J10` sidder på kortet: sæt kablet i, flash v1.2.0, kør `feed sensor` og
 | **`J7`** | `Y_END` endstop | `+3V3` | `GND` | `Y_END` (sig) | — | — | — | — |
 | **`J8`** | `WHEEL_HOME` endstop | `+3V3` | `GND` | `WHEEL_HOME` | — | — | — | — |
 | **`J9`** | Sensor-bus (7-pin JST-XH) | **`+5V`** | **`+3V3`** | **`GND`** | **`I2C_SDA`** | **`I2C_SCL`** | **`LED_EN`** | **`BEAD_GATE`** |
-| **`J10`** | M1 føder-sensor (4-pin JST-XH, **næste PCB-rev.**) | **`+3V3`** | **`GND`** | **`FEED_IR_EN`** | **`FEED_GATE`** | — | — | — |
+| **`J10`** | M1 føder-sensor (4-pin JST-XH) | **`+3V3`** | **`GND`** | **`FEED_IR_EN`** | **`FEED_GATE`** | — | — | — |
 
 > **Sensor Board (`J1`):** Pin 1–7 på `sensor-board/ J1` matcher **1:1** med `main-controller/ J9`! Brug et lige-igennem 7-pin JST-XH kabel (dobbelttjek at pin 1 `+5V` rammer pin 1 `+5V` i begge ender!).
 
@@ -250,12 +251,12 @@ Alle 3 drivere deler én enkelttråds UART-bus på ESP32-S3 via hardware-kodet `
 ## 7. Trin 6 — Første opstart, Smoke-test & Kalibrering
 
 ### 1. Smoke-test (UDEN StepSticks, motorer og spole)
-1. Lad `U4`, `U5`, `U6` være **tomme** og `J2`–`J9` frakoblet.
-2. Tilslut **kun USB-C** til PC: Kontrollér at grøn 3,3 V power-LED lyser, og at ESP32-S3 dukker op som USB-seriel port.
+1. Lad `U4`, `U5`, `U6` være **tomme** og `J2`–`J10` frakoblet.
+2. Tilslut **kun USB-C** til PC: Kontrollér at 3,3 V power-LED lyser, og at ESP32-S3 dukker op som USB-seriel port. På v2 må USB alene **ikke** løfte `+24V` på `J1`/`J2` (mål med multimeter: `+24V` skal være ~0 V).
 3. Frakobl USB-C, tilslut **24 V på `J1`** (tjek polaritet!), og mål med multimeter:
    - **`+5V` rail:** skal ligge mellem `4,85 V` og `5,15 V` (forventet `~4,98 V`).
    - **`+3V3` rail:** skal ligge mellem `3,25 V` og `3,35 V` (forventet `~3,30 V`).
-4. Sluk 24 V, vent 10 sekunder på at kondensatorerne aflader, og monter nu de 3× TMC2209 StepSticks (dobbelttjek retning!), 3× NEMA 17 motorer, 3× endstops, 24 V spolen på `J2` og 7-pin JST-XH kablet på `J9`.
+4. Sluk 24 V, vent 10 sekunder på at kondensatorerne aflader, og monter nu de 3× TMC2209 StepSticks (dobbelttjek retning!), 3× NEMA 17 motorer, 3× endstops, 24 V spolen på `J2`, 7-pin JST-XH kablet på `J9` og 4-pin JST-XH kablet på `J10`.
 
 ### 2. Flash ESP32-S3 & Test af X/Y-homing + 36 bakker
 1. **Flash ESP32-S3 firmware via USB-C** (vælg én metode — TMC2209-strømme på `800 mA RMS` til X/Y og `600 mA RMS` til FEED sættes automatisk ved opstart):
@@ -290,7 +291,7 @@ Alle 3 drivere deler én enkelttråds UART-bus på ESP32-S3 via hardware-kodet `
 
 ## 8. Testplan — føder-udgangs sensor
 
-Kør disse tests efter montering af lysbarrieren og flash af firmware **v1.2.0**. Indtil `J10` findes på hovedkortet, kan firmware-delen først køres når næste kort-revision er klar; mekanik og optik kan tjekkes med det samme.
+Kør disse tests efter montering af lysbarrieren, tilslutning af `J10` på hovedkort v2 og flash af firmware **v1.2.0**. Mekanik og optik kan tjekkes før kablet sættes i.
 
 1. **Statisk farvetest:** 100 perler × 5 farver, herunder **sort**, **transparent** og **glimmer**. Hver perle føres langsomt forbi sensoren. Krav: hver perle giver præcis ét tælle-event (`feed sensor` / `feed_raw`).
 2. **Vibration uden perler:** 10 minutters skålvibration med tom sliske. Krav: **0** falske tællinger.
