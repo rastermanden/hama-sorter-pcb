@@ -1,10 +1,40 @@
 ** Drc report for hama_main_controller.kicad_pcb **
-** Created on 2026-12-23T11:06:48+0000 **
-** Report includes: Errors **
+** Created on 2026-12-25T18:40:30+0100 **
 
-** Found 0 DRC violations **
+** Found 2 DRC violations **
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(131.3000 mm, 132.9000 mm): Track [BUCK3V3_SW] on F.Cu, length 0.2236 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1691 mm)
+    Rule: netclass 'Default'; error
+    @(131.3000 mm, 132.9000 mm): Track [BUCK3V3_SW] on F.Cu, length 0.2236 mm
+    @(132.1375 mm, 133.5500 mm): Pad 5 [BUCK3V3_FB] of U7 on F.Cu
 
-** Found 0 unconnected pads **
+** Found 6 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(119.0000 mm, 125.5000 mm): Track [GND] on F.Cu, length 0.1000 mm
+    @(114.0000 mm, 123.6000 mm): Track [GND] on F.Cu, length 1.2000 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(108.0000 mm, 132.0000 mm): Zone [+24V] on F.Cu
+    @(108.0000 mm, 132.0000 mm): Zone [+24V] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(108.0000 mm, 132.0000 mm): Zone [+24V] on F.Cu
+    @(108.0000 mm, 132.0000 mm): Zone [+24V] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(129.0250 mm, 151.9050 mm): Pad 4 [BUCK_FB] of U3 on F.Cu
+    @(130.5000 mm, 156.7000 mm): Track [BUCK_FB] on B.Cu, length 3.6000 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(131.5000 mm, 133.0000 mm): Zone [BUCK3V3_SW] on F.Cu
+    @(131.3000 mm, 132.9000 mm): Track [BUCK3V3_SW] on F.Cu, length 0.2236 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(115.9375 mm, 133.0500 mm): Pad 6 [USB_DP] of U2 on F.Cu
+    @(123.0500 mm, 124.3500 mm): Pad 14 [USB_DP] of U1 on F.Cu
 
 ** Found 0 Footprint errors **
 

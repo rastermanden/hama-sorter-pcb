@@ -74,6 +74,7 @@ def parse_pins(sym_block):
 LIB_SPECS = [
     (SYS_SYM / "RF_Module.kicad_sym", "RF_Module", "ESP32-S3-WROOM-1"),
     (SYS_SYM / "Connector.kicad_sym", "Connector", "USB_C_Receptacle_USB2.0_16P"),
+    (SYS_SYM / "Connector.kicad_sym", "Connector", "TestPoint"),
     (SYS_SYM / "Power_Protection.kicad_sym", "Power_Protection", "USBLC6-2SC6"),
     (SYS_SYM / "Regulator_Switching.kicad_sym", "Regulator_Switching", "TLV62569DBV"),
     (ROOT / "hama_main_controller.kicad_sym", "hama_main", "LM66200DRLR"),
@@ -333,8 +334,8 @@ connect_pin(d_3v3, "2", "LED_3V3_A", stub=2.54)
 connect_pin(d_3v3, "1", "GND", stub=2.54)
 
 # === 4. USB-C Receptacle + CC Resistors + USBLC6 ESD + LM66200 dual ideal diode ===
-j_usb = add_sym("Connector:USB_C_Receptacle_USB2.0_16P", "J_USB", "TYPE-C-31-M-12",
-                "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", 43.18, 106.68, lcsc="C165948")
+j_usb = add_sym("Connector:USB_C_Receptacle_USB2.0_16P", "J_USB", "USB4105-GF-A",
+                "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", 43.18, 106.68, lcsc="C3020560")
 for p in ("A1", "A12", "B1", "B12", "S1"): connect_pin(j_usb, p, "GND", stub=3.81)
 for p in ("A4", "A9", "B4", "B9"): connect_pin(j_usb, p, "VBUS", stub=3.81)
 connect_pin(j_usb, "A5", "CC1", stub=5.08)
@@ -392,7 +393,7 @@ esp_pins = {
     "27": "ESP_BOOT",
     "28": "NC", "29": "NC", "30": "NC",  # IO35-37 Octal PSRAM!
     "31": "TMC_UART_TX", "32": "TMC_UART_RX",
-    "33": "COIL_IN2", "34": "NC", "35": "NC", "36": "NC", "37": "NC",
+    "33": "COIL_IN2", "34": "NC", "35": "NC", "36": "UART0_RX", "37": "UART0_TX",
     "38": "FEED_IR_DRV", "39": "FEED_GATE",
     "40": "GND", "41": "GND",
 }
@@ -585,6 +586,19 @@ c_gate = add_sym("Device:C", "C27", "100nF", "Capacitor_SMD:C_0603_1608Metric", 
 connect_pin(c_gate, "1", "FEED_GATE", stub=2.54)
 connect_pin(c_gate, "2", "GND", stub=2.54)
 
+# === 10b. Test Points (rails, programming/debug, I2C — no USB D+/D- or crystal pads) ===
+tp_specs = [
+    ("TP1", "+24V", "+24V"), ("TP2", "+5V", "+5V"), ("TP3", "+3V3", "+3V3"),
+    ("TP4", "VBUS", "VBUS"), ("TP5", "GND", "GND"),
+    ("TP6", "ESP_EN", "ESP_EN"), ("TP7", "ESP_BOOT", "ESP_BOOT"),
+    ("TP8", "UART0_TX", "UART0_TX"), ("TP9", "UART0_RX", "UART0_RX"),
+    ("TP10", "I2C_SDA", "I2C_SDA"), ("TP11", "I2C_SCL", "I2C_SCL"),
+]
+for idx, (tref, tval, tnet) in enumerate(tp_specs):
+    tp = add_sym("Connector:TestPoint", tref, tval, "TestPoint:TestPoint_Pad_D1.5mm",
+                 228.6 + idx * 15.24, 248.92)
+    connect_pin(tp, "1", tnet, stub=2.54)
+
 # === 11. 4x M3 Mounting Holes ===
 for i, hx in enumerate([340.36, 353.06, 365.76, 378.46], start=1):
     add_sym("Mechanical:MountingHole", f"H{i}", "M3", "MountingHole:MountingHole_3.2mm_M3", hx, 266.7)
@@ -599,9 +613,9 @@ sch_text = f"""(kicad_sch
   (uuid "{ROOT_UUID}")
   (paper "A3")
   (title_block
-    (title "Hama Bead Sorter v2 - Main Controller Carrier-PCB")
+    (title "Hama Bead Sorter v3 - Main Controller Carrier-PCB")
     (date "2026-12-22")
-    (rev "2.0")
+    (rev "3.0")
     (comment 1 "ESP32-S3-WROOM-1-N16R8 + TPS5430 24V->5V + TLV62569 5V->3V3 + LM66200 ideal-diode OR + 3x TMC2209 + DRV8870")
   )
   (lib_symbols
