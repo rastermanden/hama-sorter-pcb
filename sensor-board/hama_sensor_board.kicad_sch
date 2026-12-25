@@ -5,9 +5,9 @@
   (uuid "4a4c0555-1ae0-4f9a-8a65-db315909f707")
   (paper "A4")
   (title_block
-    (title "Hama Bead Sorter v1 - Dark-Chamber Sensor Board")
+    (title "Hama Bead Sorter v2 - Dark-Chamber Sensor Board")
     (date "2026-12-19")
-    (rev "1.0")
+    (rev "2.0")
     (comment 1 "AS7341 11-ch spectral sensor + 1.8V LDO + 2x Cree JB3030 5000K CRI90 + ITR8307 gate")
   )
   (lib_symbols

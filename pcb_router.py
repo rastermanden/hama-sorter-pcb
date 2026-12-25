@@ -21,6 +21,8 @@ class GridRouter:
         self.pad_clr = {}
         self.pad_copper = {}
         self.via_set = set()
+        self.passive_pad_boxes = []
+        self.pth_holes = []
         self.nets = {n.GetNetname(): n for n in board.GetNetsByName().values() if n.GetNetname()}
         self._init_obstacles()
 
@@ -69,13 +71,26 @@ class GridRouter:
                 if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH or not layers:
                     drill = pcbnew.ToMM(pad.GetDrillSize().x)
                     if drill > 0.05:
-                        r = max(bw, bh, drill) / 2.0 + 0.55
+                        # Keep non-GND copper clear of mounting hardware (washer + hex standoff)
+                        if drill >= 3.0:
+                            r = max(bw / 2.0, bh / 2.0, 4.4)
+                        elif drill >= 2.4:
+                            r = max(bw / 2.0, bh / 2.0, 3.4)
+                        else:
+                            r = max(bw, bh, drill) / 2.0 + 0.55
                         for l in (0, 1):
                             self._mark_box(self.static_blk[l], px - r, py - r, px + r, py + r, 1)
                     continue
                 if not pad.GetNumber():
                     continue
-                self.all_pads.append((fp.GetReference(), pad.GetNumber(), px, py, bw, bh, nname, layers))
+                ref_s = fp.GetReference()
+                self.all_pads.append((ref_s, pad.GetNumber(), px, py, bw, bh, nname, layers))
+                if len(layers) == 2:
+                    d_pth = pcbnew.ToMM(pad.GetDrillSize().x)
+                    if d_pth > 0.1:
+                        self.pth_holes.append((px, py, d_pth / 2.0 + 0.55))
+                if len(layers) == 1 and (ref_s.startswith("R") or ref_s.startswith("C")) and max(bw, bh) < 1.6:
+                    self.passive_pad_boxes.append((px - bw/2.0 - 0.35, py - bh/2.0 - 0.35, px + bw/2.0 + 0.35, py + bh/2.0 + 0.35))
                 # Copper box
                 for l in layers:
                     for gx in range(max(0, int(math.floor((px - bw/2 - self.ox)/self.step))),
@@ -118,6 +133,12 @@ class GridRouter:
 
     def _via_ok(self, gx, gy, net_name):
         vx, vy = self.g2xy(gx, gy)
+        for x1, y1, x2, y2 in self.passive_pad_boxes:
+            if x1 <= vx <= x2 and y1 <= vy <= y2:
+                return False
+        for hx, hy, hr in self.pth_holes:
+            if (vx - hx)**2 + (vy - hy)**2 < hr**2:
+                return False
         for ex, ey in self.via_set:
             if (vx - ex)**2 + (vy - ey)**2 < 0.85**2:
                 return False
@@ -174,10 +195,10 @@ class GridRouter:
     def route_pair(self, p1, p2, net_name, width=0.25, b_cu_penalty=1.3, via_cost=5.0):
         x1, y1, layers1, bw1, bh1 = p1
         x2, y2, layers2, bw2, bh2 = p2
-        rx1 = max(1, int(math.ceil((bw1 / 2.0 + 0.35) / self.step)))
-        ry1 = max(1, int(math.ceil((bh1 / 2.0 + 0.35) / self.step)))
-        rx2 = max(1, int(math.ceil((bw2 / 2.0 + 0.35) / self.step)))
-        ry2 = max(1, int(math.ceil((bh2 / 2.0 + 0.35) / self.step)))
+        rx1 = max(1, int(math.floor((bw1 / 2.0 + 0.10) / self.step)))
+        ry1 = max(1, int(math.floor((bh1 / 2.0 + 0.10) / self.step)))
+        rx2 = max(1, int(math.floor((bw2 / 2.0 + 0.10) / self.step)))
+        ry2 = max(1, int(math.floor((bh2 / 2.0 + 0.10) / self.step)))
         sgx, sgy = self.xy2g(x1, y1)
         tgx, tgy = self.xy2g(x2, y2)
 
@@ -207,8 +228,12 @@ class GridRouter:
                 nx, ny = gx + dx, gy + dy
                 nst = (l, nx, ny)
                 near_end = (abs(nx - sgx) <= rx1 and abs(ny - sgy) <= ry1) or (abs(nx - tgx) <= rx2 and abs(ny - tgy) <= ry2)
-                if nst not in target_set and not self._cell_ok(l, nx, ny, net_name, relax_pad=near_end):
-                    continue
+                if nst not in target_set:
+                    if not self._cell_ok(l, nx, ny, net_name, relax_pad=near_end):
+                        continue
+                    if not near_end and width >= 0.32:
+                        if not (self._cell_ok(l, nx + 1, ny, net_name) and self._cell_ok(l, nx - 1, ny, net_name) and self._cell_ok(l, nx, ny + 1, net_name) and self._cell_ok(l, nx, ny - 1, net_name)):
+                            continue
                 # Classic 2-layer Manhattan directional bias: F.Cu prefers horizontal, B.Cu prefers vertical
                 if l == 0:
                     sc = 1.0 if dx != 0 else 2.2
@@ -242,8 +267,8 @@ class GridRouter:
             cur = parent.get(cur)
         path.reverse()
 
-        # Mark exact clearance radius: width/2 + clearance + next_track_half(0.18)
-        trk_r = width / 2.0 + self.clearance + (0.17 if width >= 0.35 else 0.12)
+        # Mark exact clearance radius: width/2 + clearance + next_track_half(0.15)
+        trk_r = width / 2.0 + self.clearance + (0.20 if width >= 0.32 else 0.14)
         via_r = 0.30 + self.clearance + 0.14
 
         start_l = path[0][0]
@@ -326,10 +351,12 @@ class GridRouter:
             found = None
             max_steps = 800
             steps = 0
+            min_via_dist = max(bw, bh) / 2.0 + 0.45
             while q and steps < max_steps:
                 gx, gy = q.popleft()
                 steps += 1
-                if (gx, gy) != (sgx, sgy) and self._via_ok(gx, gy, "GND"):
+                vx_c, vy_c = self.g2xy(gx, gy)
+                if (gx, gy) != (sgx, sgy) and math.hypot(vx_c - px, vy_c - py) >= min_via_dist and self._via_ok(gx, gy, "GND"):
                     found = (gx, gy)
                     break
                 for dx, dy in ((1,0), (-1,0), (0,1), (0,-1)):
@@ -350,13 +377,14 @@ class GridRouter:
                 cur = parent[cur]
             path.reverse()
             sx0, sy0 = self.g2xy(path[0][0], path[0][1])
-            self._add_track(px, py, sx0, sy0, "GND", 0.25, 0)
+            gw = 0.20 if min(bw, bh) < 0.55 else 0.25
+            self._add_track(px, py, sx0, sy0, "GND", gw, 0)
             prev = path[0]
             self._mark_track_cell(0, prev[0], prev[1], "GND", trk_r)
             for cur in path[1:]:
                 a = self.g2xy(prev[0], prev[1])
                 b = self.g2xy(cur[0], cur[1])
-                self._add_track(a[0], a[1], b[0], b[1], "GND", 0.25, 0)
+                self._add_track(a[0], a[1], b[0], b[1], "GND", gw, 0)
                 self._mark_track_cell(0, cur[0], cur[1], "GND", trk_r)
                 prev = cur
             vx, vy = self.g2xy(found[0], found[1])
@@ -364,3 +392,123 @@ class GridRouter:
             self._mark_track_cell(0, found[0], found[1], "GND", via_r)
             self._mark_track_cell(1, found[0], found[1], "GND", via_r)
         return failed
+
+
+def cleanup_tracks(board):
+    """Remove zero-length, duplicate, and collinear overlapping/contiguous track segments."""
+    tracks = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK"]
+    # Group by (layer, netname, width_nm)
+    groups = {}
+    to_remove = []
+    for t in tracks:
+        p1 = (pcbnew.ToMM(t.GetStart().x), pcbnew.ToMM(t.GetStart().y))
+        p2 = (pcbnew.ToMM(t.GetEnd().x), pcbnew.ToMM(t.GetEnd().y))
+        if math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 1e-4:
+            to_remove.append(t)
+            continue
+        key = (t.GetLayer(), t.GetNetname(), int(t.GetWidth()))
+        groups.setdefault(key, []).append((t, p1, p2))
+
+    # First pass: merge collinear overlapping/contiguous segments of same (layer, net, width)
+    for key, items in groups.items():
+        layer, netname, width_nm = key
+        # Bucket by line orientation (dx, dy) normalized and signed distance from origin
+        line_buckets = {}
+        for t, p1, p2 in items:
+            dx, dy = p2[0] - p1[0], p2[1] - p1[1]
+            length = math.hypot(dx, dy)
+            ux, uy = dx / length, dy / length
+            # Canonicalize direction
+            if ux < -1e-6 or (abs(ux) <= 1e-6 and uy < 0):
+                ux, uy = -ux, -uy
+            # Normal distance
+            perp = -uy * p1[0] + ux * p1[1]
+            t1 = ux * p1[0] + uy * p1[1]
+            t2 = ux * p2[0] + uy * p2[1]
+            if t1 > t2:
+                t1, t2 = t2, t1
+            lkey = (round(ux, 3), round(uy, 3), round(perp, 2))
+            line_buckets.setdefault(lkey, []).append((t, t1, t2, ux, uy, perp))
+
+        for lkey, segs in line_buckets.items():
+            if len(segs) <= 1:
+                continue
+            segs.sort(key=lambda s: s[1])
+            merged = []
+            for t, a, b, ux, uy, perp in segs:
+                if merged and a <= merged[-1][1] + 0.005:
+                    merged[-1][1] = max(merged[-1][1], b)
+                    merged[-1][2].append(t)
+                else:
+                    merged.append([a, b, [t], ux, uy, perp])
+            for a, b, old_ts, ux, uy, perp in merged:
+                if len(old_ts) == 1:
+                    continue
+                for ot in old_ts:
+                    to_remove.append(ot)
+                # Reconstruct exact endpoints from (ux, uy, perp)
+                # p = t * (ux, uy) + perp * (-uy, ux)
+                x1 = a * ux - perp * uy
+                y1 = a * uy + perp * ux
+                x2 = b * ux - perp * uy
+                y2 = b * uy + perp * ux
+                nt = pcbnew.PCB_TRACK(board)
+                nt.SetStart(pt(x1, y1))
+                nt.SetEnd(pt(x2, y2))
+                nt.SetWidth(width_nm)
+                nt.SetLayer(layer)
+                nt.SetNet(old_ts[0].GetNet())
+                board.Add(nt)
+
+    seen_rm = {}
+    for t in to_remove:
+        seen_rm[t.m_Uuid.AsString()] = t
+    for t in seen_rm.values():
+        board.Remove(t)
+
+    # Second pass: remove any remaining collinear overlap across different widths on same (layer, net)
+    # where a narrower segment is completely contained inside a wider segment
+    tracks2 = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK"]
+    by_ln = {}
+    for t in tracks2:
+        p1 = (pcbnew.ToMM(t.GetStart().x), pcbnew.ToMM(t.GetStart().y))
+        p2 = (pcbnew.ToMM(t.GetEnd().x), pcbnew.ToMM(t.GetEnd().y))
+        by_ln.setdefault((t.GetLayer(), t.GetNetname()), []).append((t, p1, p2, int(t.GetWidth())))
+    rem2 = {}
+    for (layer, netname), segs in by_ln.items():
+        for i in range(len(segs)):
+            ti, a1, a2, wi = segs[i]
+            if ti.m_Uuid.AsString() in rem2:
+                continue
+            dx, dy = a2[0] - a1[0], a2[1] - a1[1]
+            li = math.hypot(dx, dy)
+            if li < 1e-4:
+                continue
+            ux, uy = dx / li, dy / li
+            for j in range(len(segs)):
+                if i == j:
+                    continue
+                tj, b1, b2, wj = segs[j]
+                if tj.m_Uuid.AsString() in rem2 or wj < wi:
+                    continue
+                # Check if segment i is collinear with and contained in segment j
+                dxj, dyj = b2[0] - b1[0], b2[1] - b1[1]
+                lj = math.hypot(dxj, dyj)
+                if lj < 1e-4:
+                    continue
+                if abs(ux * dyj - uy * dxj) / lj > 0.01:
+                    continue
+                # Distance of a1 from line j
+                d1 = abs((a1[0] - b1[0]) * dyj - (a1[1] - b1[1]) * dxj) / lj
+                if d1 > 0.01:
+                    continue
+                uxj, uyj = dxj / lj, dyj / lj
+                pa1 = (a1[0] - b1[0]) * uxj + (a1[1] - b1[1]) * uyj
+                pa2 = (a2[0] - b1[0]) * uxj + (a2[1] - b1[1]) * uyj
+                if min(pa1, pa2) >= -0.01 and max(pa1, pa2) <= lj + 0.01:
+                    if wj > wi or lj > li + 0.005 or j < i:
+                        rem2[ti.m_Uuid.AsString()] = ti
+                        break
+    for t in rem2.values():
+        board.Remove(t)
+    print(f"cleanup_tracks: removed/merged {len(seen_rm) + len(rem2)} redundant segments")

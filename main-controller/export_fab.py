@@ -11,7 +11,7 @@ FAB_DIR = ROOT / "fab"
 FAB_DIR.mkdir(exist_ok=True)
 
 # THT sockets, headers, screw terminals (hand-soldered on Carrier-PCB; all SMT is single-sided F.Cu Economic PCBA!)
-EXCLUDE_REFS = {"J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "U4", "U5", "U6"}
+EXCLUDE_REFS = {"J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "U4", "U5", "U6", "LOGO1", "TP1", "TP2", "TP3", "TP4", "TP5", "TP6", "TP7", "TP8", "TP9", "TP10", "TP11"}
 
 def export_gerbers():
     with tempfile.TemporaryDirectory() as tmp:

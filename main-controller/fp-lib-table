@@ -1,3 +1,4 @@
 (fp_lib_table
   (version 7)
+  (lib (name "Jensen_Logo")(type "KiCad")(uri "${KIPRJMOD}/../lib/Jensen_Logo.pretty")(options "")(descr ""))
 )
