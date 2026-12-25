@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Pre-order PCB checks (article "14 things to ask your AI agent before you order the PCB"): WARN for judgement items, FAIL exits non-zero.
+# Report only; without pcbnew the geometry checks are SKIPped.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+python3 "$ROOT/scripts/preorder_checks.py" "$ROOT/main-controller/hama_main_controller.kicad_pcb" --bom "$ROOT/main-controller/fab/bom.csv"
+python3 "$ROOT/scripts/preorder_checks.py" "$ROOT/sensor-board/hama_sensor_board.kicad_pcb" --bom "$ROOT/sensor-board/fab/bom.csv"
+echo "PRE-ORDER CHECKS DONE (see WARN items)"
