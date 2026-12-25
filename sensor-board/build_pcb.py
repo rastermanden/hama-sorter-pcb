@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# NOTE: the committed .kicad_pcb is authoritative. It was post-processed after generation (fiducials, routing fixes, keepouts, test-point labels). Re-running this script overwrites those fixes.
 """Generate KiCad 9 PCB (hama_sensor_board.kicad_pcb) for Hama Sorter v1 Dark-Chamber Sensor Board.
 Dimensions: 36.0 x 26.0 mm, 2-layer, single-sided SMT on F.Cu (JLCPCB Economic PCBA).
 Mounting holes: 4x M2.5 (2.7 mm drill) at (3, 3), (33, 3), (3, 23), (33, 23) in bottom-left origin coordinates.

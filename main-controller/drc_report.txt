@@ -1,41 +1,406 @@
 ** Drc report for hama_main_controller.kicad_pcb **
-** Created on 2026-12-25T18:40:30+0100 **
+** Created on 2026-12-25T20:17:21+0100 **
 
-** Found 2 DRC violations **
-[track_dangling]: Track has unconnected end
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 132 Footprint errors **
+[footprint_symbol_mismatch]: CP_Elec_6.3x7.7 doesn't match footprint given by symbol (Capacitor_SMD:CP_Elec_6.3x7.7).
     Local override; warning
-    @(131.3000 mm, 132.9000 mm): Track [BUCK3V3_SW] on F.Cu, length 0.2236 mm
-[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1691 mm)
-    Rule: netclass 'Default'; error
-    @(131.3000 mm, 132.9000 mm): Track [BUCK3V3_SW] on F.Cu, length 0.2236 mm
-    @(132.1375 mm, 133.5500 mm): Pad 5 [BUCK3V3_FB] of U7 on F.Cu
-
-** Found 6 unconnected pads **
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(119.0000 mm, 125.5000 mm): Track [GND] on F.Cu, length 0.1000 mm
-    @(114.0000 mm, 123.6000 mm): Track [GND] on F.Cu, length 1.2000 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(108.0000 mm, 132.0000 mm): Zone [+24V] on F.Cu
-    @(108.0000 mm, 132.0000 mm): Zone [+24V] on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(108.0000 mm, 132.0000 mm): Zone [+24V] on F.Cu
-    @(108.0000 mm, 132.0000 mm): Zone [+24V] on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(129.0250 mm, 151.9050 mm): Pad 4 [BUCK_FB] of U3 on F.Cu
-    @(130.5000 mm, 156.7000 mm): Track [BUCK_FB] on B.Cu, length 3.6000 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(131.5000 mm, 133.0000 mm): Zone [BUCK3V3_SW] on F.Cu
-    @(131.3000 mm, 132.9000 mm): Track [BUCK3V3_SW] on F.Cu, length 0.2236 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(115.9375 mm, 133.0500 mm): Pad 6 [USB_DP] of U2 on F.Cu
-    @(123.0500 mm, 124.3500 mm): Pad 14 [USB_DP] of U1 on F.Cu
-
-** Found 0 Footprint errors **
+    @(123.0000 mm, 142.0000 mm): Footprint C1
+[footprint_symbol_mismatch]: C_1206_3216Metric doesn't match footprint given by symbol (Capacitor_SMD:C_1206_3216Metric).
+    Local override; warning
+    @(125.0000 mm, 149.0000 mm): Footprint C2
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(125.0000 mm, 154.0000 mm): Footprint C3
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(131.5000 mm, 144.5000 mm): Footprint C4
+[footprint_symbol_mismatch]: CP_Elec_6.3x7.7 doesn't match footprint given by symbol (Capacitor_SMD:CP_Elec_6.3x7.7).
+    Local override; warning
+    @(142.5000 mm, 161.5000 mm): Footprint C5
+[footprint_symbol_mismatch]: C_0805_2012Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0805_2012Metric).
+    Local override; warning
+    @(135.5000 mm, 163.5000 mm): Footprint C6
+[footprint_symbol_mismatch]: C_0805_2012Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0805_2012Metric).
+    Local override; warning
+    @(126.0000 mm, 130.5000 mm): Footprint C7
+[footprint_symbol_mismatch]: C_0805_2012Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0805_2012Metric).
+    Local override; warning
+    @(136.2000 mm, 130.4000 mm): Footprint C8
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(113.0000 mm, 118.5000 mm): Footprint C9
+[footprint_symbol_mismatch]: C_0805_2012Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0805_2012Metric).
+    Local override; warning
+    @(113.0000 mm, 123.5000 mm): Footprint C10
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(117.0000 mm, 114.0000 mm): Footprint C11
+[footprint_symbol_mismatch]: CP_Elec_6.3x7.7 doesn't match footprint given by symbol (Capacitor_SMD:CP_Elec_6.3x7.7).
+    Local override; warning
+    @(160.0000 mm, 136.8000 mm): Footprint C12
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(167.8000 mm, 136.2000 mm): Footprint C13
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(167.8000 mm, 140.0000 mm): Footprint C14
+[footprint_symbol_mismatch]: CP_Elec_6.3x7.7 doesn't match footprint given by symbol (Capacitor_SMD:CP_Elec_6.3x7.7).
+    Local override; warning
+    @(176.5000 mm, 136.8000 mm): Footprint C15
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(184.3000 mm, 136.2000 mm): Footprint C16
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(184.3000 mm, 140.0000 mm): Footprint C17
+[footprint_symbol_mismatch]: CP_Elec_6.3x7.7 doesn't match footprint given by symbol (Capacitor_SMD:CP_Elec_6.3x7.7).
+    Local override; warning
+    @(193.0000 mm, 136.8000 mm): Footprint C18
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(200.8000 mm, 136.2000 mm): Footprint C19
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(200.8000 mm, 140.0000 mm): Footprint C20
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(159.5000 mm, 143.5000 mm): Footprint C21
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(178.0000 mm, 154.5000 mm): Footprint C22
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(187.0000 mm, 154.5000 mm): Footprint C23
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(196.0000 mm, 154.5000 mm): Footprint C24
+[footprint_symbol_mismatch]: CP_Elec_10x10.5 doesn't match footprint given by symbol (Capacitor_SMD:CP_Elec_10x10.5).
+    Local override; warning
+    @(147.6000 mm, 135.4000 mm): Footprint C25
+[footprint_symbol_mismatch]: C_1206_3216Metric doesn't match footprint given by symbol (Capacitor_SMD:C_1206_3216Metric).
+    Local override; warning
+    @(161.0000 mm, 154.5000 mm): Footprint C26
+[footprint_symbol_mismatch]: C_0603_1608Metric doesn't match footprint given by symbol (Capacitor_SMD:C_0603_1608Metric).
+    Local override; warning
+    @(148.6000 mm, 109.4000 mm): Footprint C27
+[footprint_symbol_mismatch]: D_SOD-123 doesn't match footprint given by symbol (Diode_SMD:D_SOD-123).
+    Local override; warning
+    @(118.5000 mm, 148.0000 mm): Footprint D1
+[footprint_symbol_mismatch]: D_SMB doesn't match footprint given by symbol (Diode_SMD:D_SMB).
+    Local override; warning
+    @(123.5000 mm, 161.0000 mm): Footprint D2
+[footprint_symbol_mismatch]: D_SMA doesn't match footprint given by symbol (Diode_SMD:D_SMA).
+    Local override; warning
+    @(137.5000 mm, 144.5000 mm): Footprint D3
+[footprint_symbol_mismatch]: LED_0603_1608Metric doesn't match footprint given by symbol (LED_SMD:LED_0603_1608Metric).
+    Local override; warning
+    @(142.0000 mm, 141.8500 mm): Footprint D4
+[footprint_symbol_mismatch]: LED_0603_1608Metric doesn't match footprint given by symbol (LED_SMD:LED_0603_1608Metric).
+    Local override; warning
+    @(139.0000 mm, 128.4000 mm): Footprint D5
+[footprint_symbol_mismatch]: SOT-583-8 doesn't match footprint given by symbol (Package_TO_SOT_SMD:SOT-583-8).
+    Local override; warning
+    @(120.5000 mm, 134.5000 mm): Footprint D6
+[net_conflict]: Pad missing net given by schematic (unconnected-(D6-ST-Pad8)).
+    Local override; warning
+    @(121.2400 mm, 133.7500 mm): Pad 8 [<no net>] of D6 on F.Cu
+[footprint_symbol_mismatch]: LED_0603_1608Metric doesn't match footprint given by symbol (LED_SMD:LED_0603_1608Metric).
+    Local override; warning
+    @(144.5000 mm, 120.0000 mm): Footprint D7
+[footprint_symbol_mismatch]: LED_0603_1608Metric doesn't match footprint given by symbol (LED_SMD:LED_0603_1608Metric).
+    Local override; warning
+    @(168.5000 mm, 161.5000 mm): Footprint D9
+[footprint_symbol_mismatch]: MountingHole_3.2mm_M3 doesn't match footprint given by symbol (MountingHole:MountingHole_3.2mm_M3).
+    Local override; warning
+    @(104.0000 mm, 166.0000 mm): Footprint H1
+[footprint_symbol_mismatch]: MountingHole_3.2mm_M3 doesn't match footprint given by symbol (MountingHole:MountingHole_3.2mm_M3).
+    Local override; warning
+    @(204.0000 mm, 166.0000 mm): Footprint H2
+[footprint_symbol_mismatch]: MountingHole_3.2mm_M3 doesn't match footprint given by symbol (MountingHole:MountingHole_3.2mm_M3).
+    Local override; warning
+    @(104.0000 mm, 104.0000 mm): Footprint H3
+[footprint_symbol_mismatch]: MountingHole_3.2mm_M3 doesn't match footprint given by symbol (MountingHole:MountingHole_3.2mm_M3).
+    Local override; warning
+    @(204.0000 mm, 104.0000 mm): Footprint H4
+[footprint_symbol_mismatch]: TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal doesn't match footprint given by symbol (TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal).
+    Local override; warning
+    @(111.5000 mm, 162.5000 mm): Footprint J1
+[footprint_symbol_mismatch]: TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal doesn't match footprint given by symbol (TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal).
+    Local override; warning
+    @(153.0000 mm, 162.7000 mm): Footprint J2
+[footprint_symbol_mismatch]: Value (J3) doesn't match symbol value (X_MOT).
+    Local override; warning
+    @(158.0000 mm, 105.0000 mm): Footprint J3
+[footprint_symbol_mismatch]: PinHeader_1x04_P2.54mm_Vertical doesn't match footprint given by symbol (Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical).
+    Local override; warning
+    @(158.0000 mm, 105.0000 mm): Footprint J3
+[footprint_symbol_mismatch]: Value (J4) doesn't match symbol value (Y_MOT).
+    Local override; warning
+    @(174.5000 mm, 105.0000 mm): Footprint J4
+[footprint_symbol_mismatch]: PinHeader_1x04_P2.54mm_Vertical doesn't match footprint given by symbol (Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical).
+    Local override; warning
+    @(174.5000 mm, 105.0000 mm): Footprint J4
+[footprint_symbol_mismatch]: Value (J5) doesn't match symbol value (FEED_MOT).
+    Local override; warning
+    @(191.0000 mm, 105.0000 mm): Footprint J5
+[footprint_symbol_mismatch]: PinHeader_1x04_P2.54mm_Vertical doesn't match footprint given by symbol (Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical).
+    Local override; warning
+    @(191.0000 mm, 105.0000 mm): Footprint J5
+[footprint_symbol_mismatch]: PinHeader_1x03_P2.54mm_Vertical doesn't match footprint given by symbol (Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical).
+    Local override; warning
+    @(177.0000 mm, 146.5000 mm): Footprint J6
+[footprint_symbol_mismatch]: PinHeader_1x03_P2.54mm_Vertical doesn't match footprint given by symbol (Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical).
+    Local override; warning
+    @(186.0000 mm, 146.5000 mm): Footprint J7
+[footprint_symbol_mismatch]: PinHeader_1x03_P2.54mm_Vertical doesn't match footprint given by symbol (Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical).
+    Local override; warning
+    @(195.0000 mm, 146.5000 mm): Footprint J8
+[footprint_symbol_mismatch]: JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical doesn't match footprint given by symbol (Connector_JST:JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical).
+    Local override; warning
+    @(176.5000 mm, 163.8000 mm): Footprint J9
+[footprint_symbol_mismatch]: Value (J10) doesn't match symbol value (FEED_SENS).
+    Local override; warning
+    @(201.5000 mm, 159.5000 mm): Footprint J10
+[footprint_symbol_mismatch]: JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical doesn't match footprint given by symbol (Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical).
+    Local override; warning
+    @(201.5000 mm, 159.5000 mm): Footprint J10
+[footprint_symbol_mismatch]: USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal doesn't match footprint given by symbol (Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal).
+    Local override; warning
+    @(104.1000 mm, 134.0000 mm): Footprint J_USB
+[net_conflict]: Pad missing net given by schematic (unconnected-(J_USB-SBU1-PadA8)).
+    Local override; warning
+    @(107.7800 mm, 135.2500 mm): Pad A8 [<no net>] of J_USB on F.Cu
+[net_conflict]: Pad missing net given by schematic (unconnected-(J_USB-SBU2-PadB8)).
+    Local override; warning
+    @(107.7800 mm, 132.2500 mm): Pad B8 [<no net>] of J_USB on F.Cu
+[footprint_symbol_mismatch]: L_Bourns_SRP7028A_7.3x6.6mm doesn't match footprint given by symbol (Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm).
+    Local override; warning
+    @(143.0000 mm, 152.0000 mm): Footprint L1
+[footprint_symbol_mismatch]: L_Changjiang_FNR4020S doesn't match footprint given by symbol (Inductor_SMD:L_Changjiang_FNR4020S).
+    Local override; warning
+    @(136.2000 mm, 134.5000 mm): Footprint L2
+[footprint_symbol_mismatch]: TO-252-2 doesn't match footprint given by symbol (Package_TO_SOT_SMD:TO-252-2).
+    Local override; warning
+    @(111.0000 mm, 149.5000 mm): Footprint Q1
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(118.5000 mm, 152.0000 mm): Footprint R1
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(132.5000 mm, 156.5000 mm): Footprint R2
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(132.5000 mm, 159.5000 mm): Footprint R3
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(138.8000 mm, 141.8500 mm): Footprint R4
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(135.5000 mm, 128.4000 mm): Footprint R5
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(112.0000 mm, 139.5000 mm): Footprint R6
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(112.0000 mm, 128.5000 mm): Footprint R7
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(113.0000 mm, 114.0000 mm): Footprint R8
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(144.5000 mm, 116.0000 mm): Footprint R9
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(149.0000 mm, 122.0000 mm): Footprint R10
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(150.5000 mm, 147.0000 mm): Footprint R11
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(150.5000 mm, 152.5000 mm): Footprint R12
+[footprint_symbol_mismatch]: R_1206_3216Metric doesn't match footprint given by symbol (Resistor_SMD:R_1206_3216Metric).
+    Local override; warning
+    @(166.2000 mm, 156.5000 mm): Footprint R13
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(168.5000 mm, 158.5000 mm): Footprint R14
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(178.0000 mm, 151.5000 mm): Footprint R15
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(187.0000 mm, 151.5000 mm): Footprint R16
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(196.0000 mm, 151.5000 mm): Footprint R17
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(180.0000 mm, 158.0000 mm): Footprint R18
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(187.0000 mm, 158.0000 mm): Footprint R19
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(148.6000 mm, 115.4000 mm): Footprint R20
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(148.6000 mm, 112.4000 mm): Footprint R21
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(131.0000 mm, 130.8000 mm): Footprint R22
+[footprint_symbol_mismatch]: R_0603_1608Metric doesn't match footprint given by symbol (Resistor_SMD:R_0603_1608Metric).
+    Local override; warning
+    @(131.0000 mm, 138.0000 mm): Footprint R23
+[footprint_symbol_mismatch]: SW_Push_1P1T_NO_Vertical_Wuerth_434133025816 doesn't match footprint given by symbol (Button_Switch_SMD:SW_Push_1P1T_NO_Vertical_Wuerth_434133025816).
+    Local override; warning
+    @(106.5000 mm, 114.0000 mm): Footprint SW1
+[footprint_symbol_mismatch]: SW_Push_1P1T_NO_Vertical_Wuerth_434133025816 doesn't match footprint given by symbol (Button_Switch_SMD:SW_Push_1P1T_NO_Vertical_Wuerth_434133025816).
+    Local override; warning
+    @(106.5000 mm, 122.0000 mm): Footprint SW2
+[footprint_symbol_mismatch]: TestPoint_Pad_D1.5mm doesn't match footprint given by symbol (TestPoint:TestPoint_Pad_D1.5mm).
+    Local override; warning
+    @(128.5000 mm, 164.0000 mm): Footprint TP1
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ.
+    Local override; warning
+    @(128.5000 mm, 164.0000 mm): Footprint TP1
+[footprint_symbol_mismatch]: TestPoint_Pad_D1.5mm doesn't match footprint given by symbol (TestPoint:TestPoint_Pad_D1.5mm).
+    Local override; warning
+    @(125.0000 mm, 136.0000 mm): Footprint TP2
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ.
+    Local override; warning
+    @(125.0000 mm, 136.0000 mm): Footprint TP2
+[footprint_symbol_mismatch]: TestPoint_Pad_D1.5mm doesn't match footprint given by symbol (TestPoint:TestPoint_Pad_D1.5mm).
+    Local override; warning
+    @(150.0000 mm, 125.5000 mm): Footprint TP3
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ.
+    Local override; warning
+    @(150.0000 mm, 125.5000 mm): Footprint TP3
+[footprint_symbol_mismatch]: TestPoint_Pad_D1.5mm doesn't match footprint given by symbol (TestPoint:TestPoint_Pad_D1.5mm).
+    Local override; warning
+    @(118.8000 mm, 129.6000 mm): Footprint TP4
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ.
+    Local override; warning
+    @(118.8000 mm, 129.6000 mm): Footprint TP4
+[footprint_symbol_mismatch]: TestPoint_Pad_D1.5mm doesn't match footprint given by symbol (TestPoint:TestPoint_Pad_D1.5mm).
+    Local override; warning
+    @(119.0000 mm, 125.5000 mm): Footprint TP5
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ.
+    Local override; warning
+    @(119.0000 mm, 125.5000 mm): Footprint TP5
+[footprint_symbol_mismatch]: TestPoint_Pad_D1.5mm doesn't match footprint given by symbol (TestPoint:TestPoint_Pad_D1.5mm).
+    Local override; warning
+    @(110.0000 mm, 118.0000 mm): Footprint TP6
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ.
+    Local override; warning
+    @(110.0000 mm, 118.0000 mm): Footprint TP6
+[footprint_symbol_mismatch]: TestPoint_Pad_D1.5mm doesn't match footprint given by symbol (TestPoint:TestPoint_Pad_D1.5mm).
+    Local override; warning
+    @(110.0000 mm, 123.0000 mm): Footprint TP7
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ.
+    Local override; warning
+    @(110.0000 mm, 123.0000 mm): Footprint TP7
+[footprint_symbol_mismatch]: TestPoint_Pad_D1.5mm doesn't match footprint given by symbol (TestPoint:TestPoint_Pad_D1.5mm).
+    Local override; warning
+    @(144.5000 mm, 123.5000 mm): Footprint TP8
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ.
+    Local override; warning
+    @(144.5000 mm, 123.5000 mm): Footprint TP8
+[footprint_symbol_mismatch]: TestPoint_Pad_D1.5mm doesn't match footprint given by symbol (TestPoint:TestPoint_Pad_D1.5mm).
+    Local override; warning
+    @(144.5000 mm, 126.5000 mm): Footprint TP9
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ.
+    Local override; warning
+    @(144.5000 mm, 126.5000 mm): Footprint TP9
+[footprint_symbol_mismatch]: TestPoint_Pad_D1.5mm doesn't match footprint given by symbol (TestPoint:TestPoint_Pad_D1.5mm).
+    Local override; warning
+    @(175.5000 mm, 158.0000 mm): Footprint TP10
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ.
+    Local override; warning
+    @(175.5000 mm, 158.0000 mm): Footprint TP10
+[footprint_symbol_mismatch]: TestPoint_Pad_D1.5mm doesn't match footprint given by symbol (TestPoint:TestPoint_Pad_D1.5mm).
+    Local override; warning
+    @(183.5000 mm, 158.0000 mm): Footprint TP11
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Exclude from bill of materials' settings differ.
+    Local override; warning
+    @(183.5000 mm, 158.0000 mm): Footprint TP11
+[footprint_symbol_mismatch]: ESP32-S3-WROOM-1 doesn't match footprint given by symbol (RF_Module:ESP32-S3-WROOM-1).
+    Local override; warning
+    @(131.8000 mm, 113.1000 mm): Footprint U1
+[net_conflict]: Pad missing net given by schematic (unconnected-(U1-IO3-Pad15)).
+    Local override; warning
+    @(124.8150 mm, 125.6000 mm): Pad 15 [<no net>] of U1 on F.Cu
+[net_conflict]: Pad missing net given by schematic (unconnected-(U1-IO46-Pad16)).
+    Local override; warning
+    @(126.0850 mm, 125.6000 mm): Pad 16 [<no net>] of U1 on F.Cu
+[net_conflict]: Pad missing net given by schematic (unconnected-(U1-IO45-Pad26)).
+    Local override; warning
+    @(138.7850 mm, 125.6000 mm): Pad 26 [<no net>] of U1 on F.Cu
+[net_conflict]: Pad missing net given by schematic (unconnected-(U1-IO35-Pad28)).
+    Local override; warning
+    @(140.5500 mm, 123.0800 mm): Pad 28 [<no net>] of U1 on F.Cu
+[net_conflict]: Pad missing net given by schematic (unconnected-(U1-IO36-Pad29)).
+    Local override; warning
+    @(140.5500 mm, 121.8100 mm): Pad 29 [<no net>] of U1 on F.Cu
+[net_conflict]: Pad missing net given by schematic (unconnected-(U1-IO37-Pad30)).
+    Local override; warning
+    @(140.5500 mm, 120.5400 mm): Pad 30 [<no net>] of U1 on F.Cu
+[net_conflict]: Pad missing net given by schematic (unconnected-(U1-IO41-Pad34)).
+    Local override; warning
+    @(140.5500 mm, 115.4600 mm): Pad 34 [<no net>] of U1 on F.Cu
+[net_conflict]: Pad missing net given by schematic (unconnected-(U1-IO42-Pad35)).
+    Local override; warning
+    @(140.5500 mm, 114.1900 mm): Pad 35 [<no net>] of U1 on F.Cu
+[footprint_symbol_mismatch]: SOT-23-6 doesn't match footprint given by symbol (Package_TO_SOT_SMD:SOT-23-6).
+    Local override; warning
+    @(114.8000 mm, 134.0000 mm): Footprint U2
+[footprint_symbol_mismatch]: SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm doesn't match footprint given by symbol (Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm).
+    Local override; warning
+    @(131.5000 mm, 150.0000 mm): Footprint U3
+[net_conflict]: Pad missing net given by schematic (unconnected-(U3-NC-Pad2)).
+    Local override; warning
+    @(129.0250 mm, 149.3650 mm): Pad 2 [<no net>] of U3 on F.Cu
+[net_conflict]: Pad missing net given by schematic (unconnected-(U3-NC-Pad3)).
+    Local override; warning
+    @(129.0250 mm, 150.6350 mm): Pad 3 [<no net>] of U3 on F.Cu
+[net_conflict]: Pad missing net given by schematic (unconnected-(U3-ENA-Pad5)).
+    Local override; warning
+    @(133.9750 mm, 151.9050 mm): Pad 5 [<no net>] of U3 on F.Cu
+[footprint_symbol_mismatch]: Pololu_Breakout-16_15.2x20.3mm doesn't match footprint given by symbol (Module:Pololu_Breakout-16_15.2x20.3mm).
+    Local override; warning
+    @(156.0000 mm, 113.5000 mm): Footprint U4
+[net_conflict]: Pad missing net given by schematic (unconnected-(U4-CLK-Pad5)).
+    Local override; warning
+    @(156.0000 mm, 123.6600 mm): PTH pad 5 [<no net>] of U4
+[net_conflict]: Pad missing net given by schematic (unconnected-(U4-DIAG-Pad6)).
+    Local override; warning
+    @(156.0000 mm, 126.2000 mm): PTH pad 6 [<no net>] of U4
+[footprint_symbol_mismatch]: Pololu_Breakout-16_15.2x20.3mm doesn't match footprint given by symbol (Module:Pololu_Breakout-16_15.2x20.3mm).
+    Local override; warning
+    @(172.5000 mm, 113.5000 mm): Footprint U5
+[net_conflict]: Pad missing net given by schematic (unconnected-(U5-CLK-Pad5)).
+    Local override; warning
+    @(172.5000 mm, 123.6600 mm): PTH pad 5 [<no net>] of U5
+[net_conflict]: Pad missing net given by schematic (unconnected-(U5-DIAG-Pad6)).
+    Local override; warning
+    @(172.5000 mm, 126.2000 mm): PTH pad 6 [<no net>] of U5
+[footprint_symbol_mismatch]: Pololu_Breakout-16_15.2x20.3mm doesn't match footprint given by symbol (Module:Pololu_Breakout-16_15.2x20.3mm).
+    Local override; warning
+    @(189.0000 mm, 113.5000 mm): Footprint U6
+[net_conflict]: Pad missing net given by schematic (unconnected-(U6-CLK-Pad5)).
+    Local override; warning
+    @(189.0000 mm, 123.6600 mm): PTH pad 5 [<no net>] of U6
+[net_conflict]: Pad missing net given by schematic (unconnected-(U6-DIAG-Pad6)).
+    Local override; warning
+    @(189.0000 mm, 126.2000 mm): PTH pad 6 [<no net>] of U6
+[footprint_symbol_mismatch]: SOT-23-5 doesn't match footprint given by symbol (Package_TO_SOT_SMD:SOT-23-5).
+    Local override; warning
+    @(131.0000 mm, 134.5000 mm): Footprint U7
+[footprint_symbol_mismatch]: SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm doesn't match footprint given by symbol (Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm).
+    Local override; warning
+    @(156.0000 mm, 150.5000 mm): Footprint U8
 
 ** End of Report **

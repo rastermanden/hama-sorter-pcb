@@ -1,0 +1,7 @@
+(version 1)
+# GCT USB4105-GF-A footprint: its own GND pads A1/B12 and A12/B1 sit 0.194 mm from the
+# NPTH locating pegs (footprint geometry). Scoped exception; all other copper keeps the
+# board-wide min_hole_clearance of 0.20 mm.
+(rule "USB-C locating peg to its own GND pads"
+	(constraint hole_clearance (min 0.19mm))
+	(condition "A.memberOfFootprint('J_USB') && B.memberOfFootprint('J_USB')"))

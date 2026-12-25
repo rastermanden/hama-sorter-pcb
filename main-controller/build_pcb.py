@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# NOTE: the committed .kicad_pcb is authoritative. It was post-processed after generation (fiducials, routing fixes, keepouts, test-point labels). Re-running this script overwrites those fixes.
 """Generate KiCad 9 PCB (hama_main_controller.kicad_pcb) for Hama Sorter v2 Main Controller Carrier-PCB.
 Dimensions: 108.0 x 70.0 mm, 2-layer, single-sided SMT on F.Cu (JLCPCB Economic PCBA) + THT sockets/headers.
 Mounting holes: 4x M3 (3.2 mm drill) at (4, 4), (104, 4), (4, 66), (104, 66) -> 100.0 x 62.0 mm pitch.
