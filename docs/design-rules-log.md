@@ -48,7 +48,7 @@ DRC exclusions: 0
 
 ## Track widths actually used (segment count)
 
-0.2 mm x 670, 0.25 mm x 96, 0.3 mm x 195, 0.35 mm x 29, 0.4 mm x 74, 0.45 mm x 9, 0.5 mm x 4
+0.2 mm x 668, 0.25 mm x 96, 0.3 mm x 196, 0.35 mm x 29, 0.4 mm x 77, 0.45 mm x 9, 0.5 mm x 4
 
 ## Summary
 
@@ -98,7 +98,7 @@ DRC exclusions: 0
 
 ## Track widths actually used (segment count)
 
-0.2 mm x 62, 0.25 mm x 21, 0.3 mm x 42
+0.2 mm x 64, 0.25 mm x 21, 0.3 mm x 42
 
 ## Summary
 
