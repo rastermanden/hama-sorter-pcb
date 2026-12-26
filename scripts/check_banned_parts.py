@@ -17,6 +17,8 @@ Ordered snapshots and archives are excluded explicitly (see EXCLUDED below) and 
 reported, because ordered files must stay byte-identical.
 """
 import csv
+import hashlib
+import io
 import pathlib
 import re
 import sys
@@ -28,6 +30,13 @@ EXCLUDED = {
     "archive/": "archives are kept as built and only reported",
     "ordered/": "ordered snapshots",
 
+
+
+}
+
+# excluded file -> sha256 it must still have to stay excluded; if the file changed it is an
+# active edit and is checked normally (banned parts then fail).
+EXCLUDED_SHA256 = {
 
 }
 
@@ -70,6 +79,7 @@ def banned_part_hits(cells, lcsc_cells):
     codes = []
     for value in lcsc_cells:
         codes += lcsc_codes(value, True)
+        codes += lcsc_codes(value, False)
     for cell in cells:
         codes += lcsc_codes(cell, False)
     for code in codes:
@@ -105,7 +115,7 @@ def scan(path):
     text = path.read_text(encoding="utf-8-sig", errors="replace")
     first = text.splitlines()[0] if text.splitlines() else ""
     delim = ";" if first.count(";") > first.count(",") else ","
-    reader = csv.reader(text.splitlines(), delimiter=delim)
+    reader = csv.reader(io.StringIO(text), delimiter=delim)
     rows = list(reader)
     if not rows:
         return hits
@@ -133,6 +143,10 @@ def main():
         rel = p.relative_to(ROOT).as_posix()
         hits = scan(p)
         reason = excluded_reason(rel)
+        pinned = EXCLUDED_SHA256.get(rel)
+        if reason and pinned and hashlib.sha256(p.read_bytes()).hexdigest() != pinned:
+            print(f"NOTE: {rel} is listed as an ordered snapshot but its sha256 changed; checking it normally")
+            reason = None
         if reason:
             excluded_seen += 1
             for _, h in hits:
